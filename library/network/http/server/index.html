@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTPS server · Truss</title>
+<link rel="stylesheet" href="../../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../../about.html">About</a>
+    <a href="../../../../examples/index.html">Examples</a>
+    <a href="../../../../library/index.html">Standard library</a>
+    <a href="../../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="https-server">HTTPS server</h1>
+<p>Serve one application over HTTP/1.x and HTTP/2 on a shared TLS 1.3 listener. ALPN selects the protocol for each authenticated connection. Peers that omit ALPN use HTTP/1.x.</p>
+<p>Handlers receive complete, decoded requests and return final buffered responses. The reactor keeps a request ready if delivery needs more space. A handler can leave an exchange pending while the reactor serves another peer. HTTP/1.x preserves response order for pipelined requests, and HTTP/2 uses stream and connection flow control to advance concurrent exchanges. A delivered exchange can be cancelled if its peer or stream closes. Draining stops admission and lets active exchanges finish. The reactor supports two peers, up to two active HTTP/2 exchanges per peer, and bodies up to 32 KiB.</p>
+<h2 id="contract-guarantees">Contract guarantees</h2>
+<p>A ready request identifies a valid peer slot and carries nonzero generation and exchange numbers. Its message spans are ordered and within the delivered extent. When storage is short, the reported requirement exceeds the current capacity and stays within the service limit. Each successful field read advances within the header section and returns a nonempty name.</p>
+<p>The application owns the listener and closes it when finished. Peer authentication and counted transport progress rely on the selected TLS provider. Whole-message equivalence across arbitrary receive schedules and general scheduler progress remain open. <a href="../../../../library/network/http/server/http_service.truss.html">Service contract</a> · <a href="../../../../library/network/tls-stream/reactor/index.html">TLS reactor</a></p>
+<h2 id="interoperability">Interoperability</h2>
+<p>The mixed-protocol fixture serves one application on one listener. It checks absent-ALPN fallback, HTTP/1.1 pipelining, overlapping requests on both protocols, binary bodies, HEAD, stream cancellation, and graceful shutdown. It also checks that HTTP/2 sends <code>100 Continue</code> before waiting for a request body and rejects unsupported expectations with <code>417 Expectation Failed</code>. The Truss handler checks duplicate and cancelled exchange identifiers against the live provider. The checkout runner uses the pinned macOS dependencies and Go 1.24 or later. <a href="https://github.com/finiteloop/truss/blob/main/library/network/http/server/tests/mixed/main.truss">Truss handler</a> · <a href="https://github.com/finiteloop/truss/blob/main/library/network/http/server/tests/mixed/peer.go">Go peer</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> library/network/http/server/tests/mixed/check.sh truss-bootstrap /path/to/truss-compiler</span></code></pre></div>
+
+
+  </main>
+</div>
+<script src="../../../../assets/search-index.js"></script>
+<script src="../../../../assets/site.js"></script>
+</body>
+</html>

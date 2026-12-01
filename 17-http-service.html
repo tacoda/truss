@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. Capstone — Build a web database service · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="17-capstone--build-a-web-database-service">17. Capstone — Build a web database service</h1>
+<p>The web database example serves a numeric counter as HTML at <code>/</code> and JSON at <code>/counter</code>. Start with a scripted database to see the request and response bytes, then run the same parsing and route code over HTTPS with PostgreSQL. <a href="examples/web-database/index.html">Application source</a></p>
+<h2 id="run-the-scripted-example">Run the scripted example</h2>
+<p>From the checkout root on ARM64 macOS, copy the app into a standalone directory. Use the installed toolchain to build it and send three HTTP/1.1 requests on stdin.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">source</span><span class="op">=</span>programs/web-database</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">app</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$source</span><span class="st">/&quot;</span><span class="pp">*</span>.truss <span class="st">&quot;</span><span class="va">$source</span><span class="st">/package.lock&quot;</span> <span class="st">&quot;</span><span class="va">$source</span><span class="st">/package.tests&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/tests/session&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$source</span><span class="st">/tests/session/&quot;</span><span class="pp">*</span>.truss <span class="st">&quot;</span><span class="va">$source</span><span class="st">/tests/session/package.lock&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/tests/session/&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="at">--offline</span> <span class="at">--locked</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;GET /counter HTTP/1.1\r\nHost: local\r\n\r\n&#39;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;POST /counter HTTP/1.1\r\nHost: local\r\nContent-Length: 12\r\n\r\n{&quot;value&quot;:17}&#39;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">printf</span> <span class="st">&#39;GET /counter HTTP/1.1\r\nHost: local\r\n\r\n&#39;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="kw">|</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/build/aarch64-apple-darwin/web-database&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check <span class="at">--replay-only</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> test <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The responses appear in order with JSON bodies <code>{"value":0}</code>, <code>{"value":17}</code>, and <code>{"value":17}</code>. Each request is a separate exchange, and the three exchanges share one in-memory database session. The request code bounds the head and body before parsing an update. The SQL code binds the decoded integer separately from the statement text and returns the session for reuse only after a confirmed commit. The native tests exercise invalid input and retirement after an uncertain commit. <a href="examples/web-database/files/request.truss.html">Request parsing</a> · <a href="examples/web-database/files/counter.truss.html">SQL operations</a> · <a href="examples/web-database/files/package.tests.html">Native tests</a></p>
+<h2 id="run-the-live-https-application">Run the live HTTPS application</h2>
+<p>The live app serves one request per TLS 1.3 connection. It holds two peer slots so a second client can read the counter while the first stalls. PostgreSQL uses its own trust root and authenticates with SCRAM-SHA-256. The checkout runners create disposable test databases and check the committed value after restarting the app. They also exercise cancellation of a blocked database request and orderly shutdown. <a href="examples/web-database/files/live/README.md.html">Live app and input format</a></p>
+<p>All three targets build the same application package. Its manifest selects PostgreSQL and the TCP TLS reactor by their public provider IDs. Both use the approved Rustls engine. Each build resolves the variants for its target and uses the matching package and native bundle locks. <a href="examples/web-database/files/live/package.truss.html">Application manifest</a> · <a href="07-packages-and-providers.html#select-a-provider-across-targets">Provider variants</a></p>
+<ul>
+<li><strong>ARM64 macOS.</strong> Set <code>TRUSS_RUSTLS_NATIVE_DIR</code> to the approved engine directory. Run <code>sh programs/web-database/live/check.sh "$openssl_prefix" "$postgres_image_id"</code> with a TLS 1.3-capable Python and the cached PostgreSQL image. The OpenSSL executable generates test certificates. <a href="examples/web-database/files/live/README.md.html">macOS prerequisites</a></li>
+<li><strong>ARM64 Linux.</strong> Run <code>TMPDIR=/tmp sh programs/web-database/live/linux/check.sh truss-bootstrap truss "$approved_tls_bundle"</code>. The check builds and verifies both images, runs them with the pinned loader, and uses cached Docker images for PostgreSQL and the test client. <a href="examples/web-database/files/live/linux/README.md.html#arm64">ARM64 Linux prerequisites</a></li>
+<li><strong>Linux amd64.</strong> Pass <code>--amd64</code> before the compiler arguments and supply the approved amd64 engine directory. An ARM64 Docker engine uses its cached ARM64 helper images and runs the Truss executables under x86 translation. On an amd64 Docker engine, set <code>TRUSS_POSTGRES_IMAGE_ID</code> and <code>TRUSS_RUNNER_IMAGE_ID</code> to cached amd64 image IDs in <code>sha256:&lt;64 hex digits&gt;</code> form. The helpers need PostgreSQL 18.1 and a runner with OpenSSL, Python, and <code>readelf</code>. The runner defaults to the Docker engine's architecture and accepts <code>TRUSS_DOCKER_PLATFORM</code> to select the helper platform explicitly. The recorded amd64 runs used translation. <a href="examples/web-database/files/live/linux/README.md.html#amd64">Linux amd64 commands</a></li>
+</ul>
+<hr />
+<p>← <a href="16-concurrency.html">Concurrent programs</a> · <a href="index.html">Contents</a></p>
+
+<nav class="prevnext"><a class="prev" href="16-concurrency.html">← 16. Concurrent programs</a><a class="next" href="reference-language.html">Language syntax and built-ins →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolchain, packages, and evidence · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="toolchain-packages-and-evidence">Toolchain, packages, and evidence</h1>
+<h2 id="everyday-commands">Everyday commands</h2>
+<p>Use <code>truss</code> for day-to-day builds and <code>truss-bootstrap</code> for independent executable checks. The Rust bootstrap also implements package resolution, source checking, building, running, and testing.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>truss --version</code></td>
+<td>Print the toolchain version.</td>
+</tr>
+<tr>
+<td><code>truss lock [package] [--offline] [--target &lt;triple&gt;]</code></td>
+<td>Resolve exact releases and select provider variants for the target. Use <code>--offline</code> to restrict resolution to bundled and other local dependencies.</td>
+</tr>
+<tr>
+<td><code>truss fetch [--locked] [--offline] [--target &lt;triple&gt;] [package ...]</code></td>
+<td>Prepare package dependencies. Use <code>--locked</code> to require exact pins and <code>--offline</code> to use bundled and other local inputs.</td>
+</tr>
+<tr>
+<td><code>truss outdated [--package &lt;path&gt;]</code></td>
+<td>Compare releases in the ordinary consumer lock with available Git tags.</td>
+</tr>
+<tr>
+<td><code>truss update [&lt;id&gt;[@&lt;version&gt;] ...] [--patch] [--dry-run]</code></td>
+<td>Upgrade dependencies in the ordinary consumer lock. For a provider with variants, edit the private manifest and relock the affected targets. <a href="07-packages-and-providers.html#resolve-releases-from-git">Git releases</a></td>
+</tr>
+<tr>
+<td><code>truss check [package]</code></td>
+<td>Check types, ownership, contracts, and proof obligations.</td>
+</tr>
+<tr>
+<td><code>truss build [package]</code></td>
+<td>Check the package and emit a native executable under <code>build/&lt;target&gt;/</code>.</td>
+</tr>
+<tr>
+<td><code>truss batch check|build [--target &lt;triple&gt;] &lt;package&gt;...</code></td>
+<td>Check or build several locked packages offline for one target.</td>
+</tr>
+<tr>
+<td><code>truss run [package] [-- &lt;args&gt;...]</code></td>
+<td>Build and run the package, forwarding arguments after <code>--</code> and returning its exit status.</td>
+</tr>
+<tr>
+<td><code>truss test [package] [--list [--paths]] [--affected | --case &lt;name&gt; ...]</code></td>
+<td>List or execute cases in <code>package.tests</code>. Use <code>--affected</code> to compare with the last complete passing run.</td>
+</tr>
+<tr>
+<td><code>truss format [--check | --stdout] [--] &lt;file.truss&gt;...</code></td>
+<td>Apply the standard layout to explicit Truss source files.</td>
+</tr>
+<tr>
+<td><code>truss proof update [package] [--target &lt;triple&gt;]</code></td>
+<td>Check the supported package and write its text <code>package.proof</code>.</td>
+</tr>
+<tr>
+<td><code>truss proof check [package] [--target &lt;triple&gt;]</code></td>
+<td>Replay the existing <code>package.proof</code> against the package's sources.</td>
+</tr>
+<tr>
+<td><code>truss proof inspect [package] [--target &lt;triple&gt;]</code></td>
+<td>Replay the proof and report the covered declarations.</td>
+</tr>
+</tbody>
+</table>
+<p>For single-package commands, the package argument defaults to the current directory. Use <code>-o &lt;path&gt;</code> on <code>build</code> to choose an output path. The installed <code>truss</code> uses the installation target for <code>lock</code>, <code>check</code>, <code>build</code>, <code>run</code>, <code>test</code>, and <code>batch</code> unless you pass <code>--target &lt;triple&gt;</code>. Pass <code>--target</code> explicitly to select Linux when fetching locked packages, running the proof commands, or invoking the bootstrap directly. Both the compiler and the bootstrap accept <code>--help</code> for their own command lists. <a href="07-packages-and-providers.html#select-a-provider-across-targets">Target locks and variants</a></p>
+<p>Workspace builds resolve matching package coordinates from the working tree. They use local files and prepared releases for the rest of the graph. Development builds keep outputs and receipts under <code>build/&lt;target&gt;/workspace/</code>. <code>build --offline</code> disables remote acquisition for standalone packages while allowing bundled and other local dependencies. See <a href="07-packages-and-providers.html">Packages, imports, and providers</a> for Git source declarations and workspace overrides.</p>
+<p>A plain <code>truss build &lt;package&gt;</code> retains affine proof certificates at <code>build/&lt;target&gt;/.proof-cache</code>. Use <code>--replay-only</code> with <code>check</code> or <code>build</code> to require successful replay against the current obligations. An ordinary check can try fresh proof search. For a missing or stale proof cache, use the plain build command without <code>-o</code> to regenerate it. For a stale package lock after an intentional dependency change, use <code>lock</code> to pin the new dependency state.</p>
+<p>Both compilers read the same <code>package.proof</code> format. The portable publication profiles include concrete contract declarations, literal <code>UInt8</code> entry points, trap-free provider control flow with checked private helpers, straight-line mutable byte or word slice operations, and direct generic storage allocation with a checked success and failure contract. A pure, no-argument <code>UInt8</code> entry point can also publish its obligations when it declares <code>terminates</code>, makes no calls to other functions, and its body and proof clauses fit the portable affine rules. Use <code>truss proof update</code> to author the proof, then run <code>proof check</code> with both <code>truss</code> and <code>truss-bootstrap</code> on the same file. <a href="13-reusing-proofs.html#publish-and-check-a-package-proof">Runnable package proof example</a></p>
+<p>Source checking covers additional constructs. A successful <code>truss check</code> can establish an obligation whose publication profile is still unsupported. Applications with supported published evidence can build with <code>--replay-only</code>. An ordinary build can replay supported dependency proofs while checking the application's own source. <a href="compiler/proof-checker.html#affine-replay">Affine replay</a></p>
+<p>Use the same target for <code>lock</code>, the proof commands, and a replay-only build. For a provider with variants, the proof commands take the public release root and read or write <code>package.proof</code> in the selected private directory. Published evidence for supported library claims can be reused across targets when its proof inputs agree. Application evidence that binds a package lock uses the selected target's lock. <a href="13-reusing-proofs.html#publish-and-check-a-package-proof">Publish a package proof</a></p>
+<h2 id="host-and-target-support">Host and target support</h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Runtime qualification</th>
+<th>Executable verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aarch64-apple-darwin</code></td>
+<td>Native ARM64 macOS builds and runs.</td>
+<td>Scoped Mach-O checks, including supported self-hosted images.</td>
+</tr>
+<tr>
+<td><code>aarch64-unknown-linux-gnu</code></td>
+<td>Native-architecture Linux installation and execution tested in a Debian 12 ARM64 container.</td>
+<td>Bootstrap static ELF checks, self-hosted image reproduction, and managed native profiles.</td>
+</tr>
+<tr>
+<td><code>x86_64-unknown-linux-gnu</code></td>
+<td>Compiler self-hosting and application execution tested with x86-64 translation on ARM64. Physical x86-64 qualification is open.</td>
+<td>Bootstrap static ELF checks, self-hosted image reproduction, and managed native profiles.</td>
+</tr>
+</tbody>
+</table>
+<p>Use a matching runtime to execute a built program. A cross-build selects a target and its lock. Check provider availability for that target before selecting a package that uses native libraries or host operations. <a href="reference-library.html#provider-availability">Provider availability</a> · <a href="https://github.com/finiteloop/truss/blob/main/CONTRIBUTING.md#check-the-compiler-release">Release checks</a></p>
+<h2 id="build-with-pinned-native-libraries">Build with pinned native libraries</h2>
+<p>For the managed TLS engine on ARM64 macOS, stage the approved adapter and native lock, then build and verify the image through the bootstrap. Add <code>--compiler /path/to/truss-compiler</code> immediately after <code>build-native</code> to select the self-hosted compiler.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> fetch <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> aarch64-apple-darwin ./package</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> stage-native <span class="at">--rustls</span> ./package ./approved ./bundle</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> build-native ./package ./bundle tls-app</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify-native <span class="at">--bound</span> <span class="at">--package</span> ./package ./bundle tls-app</span></code></pre></div>
+<p>On ARM64 and amd64 Linux, use <code>--linux-tls-engine</code> and the approved directory for the target. The directory contains the engine, GCC runtime, libc, loader, and native lock. The <code>--compiler</code> option selects the self-hosted compiler for both a build and its subsequent verification.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">target</span><span class="op">=</span>aarch64-unknown-linux-gnu</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> fetch <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> ./package</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> build-native <span class="at">--linux-tls-engine</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> ./package ./bundle tls-app</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify-native <span class="at">--linux-tls-engine</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> ./package ./bundle tls-app</span></code></pre></div>
+<p>SQLite uses separate scoped flags. The managed profiles can build and verify both bootstrap and self-hosted images on both Linux architectures. This example selects the SQLite tool profile and uses an approved bundle for <code>$target</code>. Set <code>$target</code> to <code>aarch64-unknown-linux-gnu</code> or <code>x86_64-unknown-linux-gnu</code> and use the matching package and native locks. <a href="examples/sqlite-tool/files/linux/README.md.html">Linux SQLite bundle and fixtures</a></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> fetch <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> ./package</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build-native <span class="at">--self-hosted</span> <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> ./package ./bundle sqlite-tool</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify-native <span class="at">--compiler</span> <span class="st">&quot;</span><span class="va">$(</span><span class="bu">command</span> <span class="at">-v</span> truss<span class="va">)</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="at">--replay-only</span> ./package ./bundle sqlite-tool</span></code></pre></div>
+<p>The bootstrap checks the package inputs and validates the self-hosted candidate against the profile before publishing the executable in the bundle. A fresh Linux build retains a target-local receipt for replay. <a href="compiler/native-code.html#native-bundle-approval">Native lock formats and sealing</a></p>
+<h2 id="format-source-files">Format source files</h2>
+<p>Both compilers provide <code>truss format</code> with one layout and no style options. The formatter uses four-space indentation and standard token spacing. It preserves token spelling, comments, and the line breaks that can separate statements, and reduces repeated blank lines to one. It works offline on explicit regular <code>.truss</code> files, including <code>package.truss</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> format main.truss reader.truss</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> format <span class="at">--check</span> main.truss reader.truss</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> format <span class="at">--stdout</span> main.truss</span></code></pre></div>
+<p>The default mode replaces changed files atomically. The installed self-hosted compiler uses private permissions on replacements. <code>--check</code> prints each path that would change and exits with status 1 when any file needs formatting. <code>--stdout</code> takes one file and prints the result. Both options leave source files untouched.</p>
+<p>Formatting changes source bytes. Format before publishing a release or exporting evidence, and regenerate a package lock if its manifest changed.</p>
+<h2 id="bootstrap-proof-work">Bootstrap proof work</h2>
+<p>Ordinary <code>truss-bootstrap check</code> and <code>build</code> save reusable proof-search results in <code>build/aarch64-apple-darwin/.proof-work</code> after success. The bootstrap keys this scratch file by its compiler and checker sources, the target, and the approved package inputs. Caller and private provider edits can preserve certificates for unchanged caller obligations when the public contracts still match. Changes to a public contract package invalidate the current package's proof-work scopes.</p>
+<p>A default build retains compatible entries already in <code>.proof-cache</code> when publishing its proof receipt. It completes the current check using scoped work and places newly checked certificates before existing entries with the same key.</p>
+<p>Each invocation loads, elaborates, and validates the current sources. It reconstructs each obligation and replays a candidate certificate against those exact premises and goal before using it. The bootstrap retains a deterministic subset when the checked certificates exceed its 16 MiB work-file limit. It searches afresh for obligations without usable candidates and publishes replacements atomically. A retained caller obligation can use <code>.proof-cache</code> during replay.</p>
+<p>Add <code>--proof-work-stats</code> to a successful ordinary bootstrap check or build to report <code>replayed</code> and <code>searched</code> on standard error for the caller and each provider binding. <code>replayed</code> counts distinct retained or staged certificates that passed replay. <code>searched</code> counts proof searches attempted for obligations in the cache's affine fragment, including unsuccessful searches. Trivial checks and accounting within a single invocation are outside the replay count.</p>
+<h3 id="bootstrap-package-parsing">Bootstrap package parsing</h3>
+<p>Run related package checks or builds in one bootstrap process to reuse immutable parser output. A batch uses the ordinary output paths and stops on the first failure.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> batch check <span class="at">--package-work-stats</span> package-a package-b</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> batch build package-a package-b</span></code></pre></div>
+<p>The bootstrap reads the current sources and checks every lock before consulting the package parse cache. It keys each parsed package by its manifest and source snapshot, coordinate, the selected public contract snapshots, the compiler fingerprint, and the target. A private provider edit reparses that provider and retains the unchanged caller and contract packages. A changed public contract invalidates the cached parse data for its package graph. Cached source spans use package-relative paths.</p>
+<p><code>--package-work-stats</code> reports <code>parsed</code> and <code>reused</code> counts for each successful package. Each action still elaborates, validates, and checks proofs against the approved graph. Builds always lower and link that graph. The bootstrap <code>test</code> command also shares parsed packages across its cases. The cache lives in memory for the duration of the command and retains at most 64 packages covering up to 4 MiB of source. It releases older entries as needed. A fresh process starts with an empty parse cache.</p>
+<p>An ordinary bootstrap <code>batch check</code> can also reuse checked bodies for source dependencies from the preceding package. The provider's resolved source closure and concrete instances must match. The checker still verifies the current caller, whole-graph constraints, and definition-sensitive bodies. Published dependency evidence follows the package proof check. <code>--package-work-stats</code> reports the number of skipped provider traversals as <code>provider-work reused</code>. Checks that reuse provider results keep existing proof files in place. Explicit replay and checks with <code>--proof-work-stats</code> visit the proof bodies.</p>
+<h3 id="self-hosted-package-tokenization">Self-hosted package tokenization</h3>
+<p>The self-hosted compiler accepts the same batch commands for offline checks and builds. It retains tokens for unchanged packages and reports <code>lexed</code> and <code>reused</code> with <code>--package-work-stats</code>. Each retained token uses offsets relative to its package. The compiler adjusts the offsets and rebuilds file boundaries for the current bundle, including when a private provider edit changes the position of a later file. <code>truss test</code> shares this cache when running multiple cases.</p>
+<p>The session accepts only token output produced in the current process. Each package still reads its current sources and validates its lock. Package identities include the approved coordinates, manifest and source snapshot, and the selected public dependency snapshots. The compiler and ABI are fixed for the session. A public dependency change resets the token cache. The session holds up to 64 packages in eight MiB of token workspace. Further uncached packages are lexed normally. Each batch action parses and checks proofs against the current package graph. Builds publish using the same graph.</p>
+<h2 id="self-hosted-proof-work">Self-hosted proof work</h2>
+<p>A default self-hosted build writes <code>.proof-snapshot</code> alongside its local <code>.proof-cache</code>. The snapshot records the locked graph, source, and receipt digests. A later build with matching inputs can replay the receipt to regenerate the executable. After an edit, a compatible receipt can supply candidate certificates. The checker reconstructs each current obligation before using a candidate.</p>
+<p>Each file publishes atomically. If an interruption leaves a mismatched pair, the next ordinary build checks the current source and writes a new receipt. An ordinary self-hosted check can use matching proof work and leaves build outputs untouched. Optional receipt reads in ordinary checks, builds, and native tests are bounded to 128 MiB. A self-hosted <code>batch check --package-work-stats</code> or <code>batch build --package-work-stats</code> reports checked candidates as <code>proof-work replayed</code>.</p>
+<p>A retained self-hosted build can also publish <code>.proof-traversal</code>. Strict replay and ordinary exact replay checks use a matching hint to try a previously successful traversal first for each function. The checker reconstructs the obligations and replays the required certificates. If a hint is missing, invalid, stale, or unsuccessful, the checker uses the existing traversal order.</p>
+<h3 id="proof-work-across-cases">Proof work across cases</h3>
+<p>In an ordinary batch or native test suite, both compilers reuse an imported contract's accepted evidence within the same process. The compiler reads the current files and validates the lock before reusing an acceptance for the same manifest, source and <code>package.proof</code>. It then makes the checked declarations available in the current caller's scope. <code>--package-work-stats</code> reports checked contracts as <code>contract-proof-work replayed</code> and reused contracts as <code>contract-proof-work reused</code>. Explicit replay checks reconstruct the evidence from the pinned files.</p>
+<p>When a batch builds several packages or a native suite runs several cases, the compiler can offer certificates from the previous package to the next. Each certificate must replay against the next package's current obligation. Default builds can save a standalone caller receipt. The bootstrap retains up to 16 MiB of checked caller certificates and also uses them in batch checks. The self-hosted compiler can hold a standalone receipt of up to 32 MiB for the duration of a command. Explicit replay checks published package evidence directly. When the caller needs additional witnesses, it uses the receiving package's own proof or retained receipt.</p>
+<h2 id="published-package-proofs">Published package proofs</h2>
+<p>The publisher checks in the generated text <code>package.proof</code> alongside each release's manifest and source. The file names its claims and lists the witness steps for offline replay. The installed toolchain obtains bundled releases from its standard library. The consumer's lock identifies the exact contract and provider releases and pins the evidence for each. Both compilers check the pinned evidence before using its declarations. A missing or changed pinned file fails the check.</p>
+<p>An application edit can still use the same dependency proofs. The current application must establish that its calls meet the dependency contracts, including argument requirements and effects. A new generic instantiation must also meet the proved type, ownership and layout premises. The target backend performs its own native checks. <a href="13-reusing-proofs.html#publish-and-check-a-package-proof">Publish and check a package proof</a></p>
+<h2 id="source-diagnostics">Source diagnostics</h2>
+<p>Both compilers accept <code>--diagnostic-format=json</code> on <code>check</code> and <code>build</code>. Source checker failures emit one JSON object on standard error with <code>code</code>, <code>message</code>, <code>primary</code>, <code>related</code>, and <code>goal</code>. Usage, package resolution, and other setup diagnostics use text. The bootstrap also uses text for parser errors encountered while loading package sources.</p>
+<p>A span has <code>file</code>, <code>start</code>, <code>end</code>, <code>line</code>, and <code>column</code>. File paths are relative to the package root. <code>start</code> and <code>end</code> are zero-based byte offsets and the end is exclusive. Lines and byte columns start at one. A point span has equal start and end offsets. <code>related</code> is an array of spans. <code>goal</code> contains the original source text of a known failed clause or is null when the checker has no exact clause to display.</p>
+<p>Both compilers distinguish <code>source.type-mismatch</code>, <code>source.undeclared-effect</code>, and <code>source.loan-conflict</code> at their type, effect, and exclusive loan checks. The self-hosted compiler retains <code>source.effect-or-loan</code> for broader parser errors that still share the legacy message.</p>
+<p>Both compilers report the failed loop invariant or <code>decreases</code> clause in <code>primary</code> and <code>goal</code>. When a reachable loop is missing a required <code>decreases</code> clause, <code>primary</code> is a point at <code>while</code> and <code>goal</code> is null. A provider span includes its path under <code>packages/</code>.</p>
+<p>In both compilers, <code>proof.call-precondition</code> identifies the invocation in <code>primary</code> and the relevant <code>requires</code> clause in <code>related</code> and <code>goal</code> when the checker can isolate it. Imported calls link to the declaration in the public contract package. The self-hosted compiler’s text diagnostic includes the public declaration location when available. The bootstrap includes the checked function name in its proof message.</p>
+<p>For a fresh proof failure, <code>proof.postcondition</code> identifies the <code>ensures</code> clause in <code>primary</code> and <code>goal</code>. If the checker can isolate a failed top-level conjunct, these fields cover just that expression. The related span identifies the explicit return, a <code>try</code> expression that propagated an error, or the closing brace on ordinary fallthrough. Text output shows both locations.</p>
+<p>For example, change the scan's early-return test to <code>readings[i] &gt;= limit</code>. The bootstrap reports the checked function's name in its first line. <a href="bootstrap/tests/fixtures/threshold-scan/main.truss.html">Threshold scan</a></p>
+<pre class="text"><code>truss: main.truss:5:13: source verification failed: first_hot: postcondition is not established on every return</code></pre>
+<p>The self-hosted compiler prints the following diagnostic. Both stages show the same failed expression and return site. Restoring the strict comparison makes the return satisfy the contract when a reading equals the limit.</p>
+<pre class="text"><code>truss: main.truss:5:13: source verification failed: postcondition is not established on every return
+  (if result &lt; readings.len { readings[result] &gt; limit } else { true })
+truss: main.truss:14:35: returning here
+  return i</code></pre>
+<p>When a termination proof needs to establish that the product of two symbolic signed operands fits, <code>proof.unsupported-arithmetic</code> identifies the multiplication expression. For unsigned <code>*</code> whose inferred upper bound may exceed the result type, the checker reports <code>proof.unestablished</code> at the expression. Narrow the permitted input range or widen the operands before multiplying. When overflow is a result your caller should handle, <code>checked_multiply</code> returns a <code>Result</code> with an arithmetic error. <a href="09-writing-contracts.html#bound-a-product">Bounding a product</a></p>
+<p>Both compilers can report <code>affine_facts</code> for a localized call failure. These are the integer premises available on that caller path before checking the obligation. Each row represents its <code>constant</code> plus the sum of its <code>coefficient</code> times <code>symbol</code> terms, greater than or equal to zero. Constants and coefficients use signed decimal strings. Symbol IDs are local to the diagnostic.</p>
+<p>Proof codes identify assertions, loop invariant entry and back-edge failures, decreases failures, and exhausted proof budgets. In replay-only mode an unreadable receipt has code <code>proof.missing-evidence</code> and an invalid receipt has code <code>proof.invalid-evidence</code>. A decoded receipt can lack a usable affine certificate for the current check. The bootstrap reports <code>proof.stale-evidence</code> for missing required derivations. The self-hosted compiler reports the same code and the current goal for assertions, postconditions, loop clauses, and call requirements. A call includes its invocation and the checked requires clause or conjunction.</p>
+<p>Erased byte bindings contribute to the source proof and package identity. Program arguments, results, and native images carry the ordinary executable interface. An erased call binds an exact current logical byte version, and replay reconstructs its extent, projection, and relation obligations. A changed proof-only provider can require a new package lock and proof receipt.</p>
+<p>The self-hosted compiler also supports receipts generated while the checker sampled an already-known prefix and treated indexed integer array literals symbolically. Under an explicit <code>--replay-only</code> request, a failed function check can retry once with that traversal of the current source. The retry reads the retained receipt and verifies each certificate against the reconstructed premises.</p>
+<h2 id="input-and-resource-sizes">Input and resource sizes</h2>
+<p>Source bytes, source-file lists, package graphs, manifests, lockfiles, test lists, and retained proof receipts use runtime-sized storage. Compiler tables grow on explicit capacity exhaustion. Malformed input and failed proof obligations remain errors. Discovery and manifest parsing preserve deterministic source and binding order as the inputs grow.</p>
+<p>Ordinary source nesting uses explicit worklists in both compilers. Source depth is separate from the proof engine's checking policy. <a href="compiler/front-end.html#capacity-and-allocation">Compiler workspace and limits</a></p>
+<p>Available memory, representable allocation sizes, the target executable format, and the Darwin path bound still apply. Proof search and individual certificate chunks retain their documented checking budgets. These are separate from a fixed maximum program or receipt size. <a href="compiler/index.html">Compiler implementation</a> · <a href="compiler/proof-checker.html#affine-replay">Evidence format</a></p>
+<h2 id="package-files">Package files</h2>
+<pre class="text"><code>example/
+  package.truss
+  package.lock
+  main.truss
+  helpers.truss
+  package.tests
+  tests/
+    basic/
+      package.truss
+      package.lock
+      main.truss
+  packages/
+    truss/
+      bytes/
+        1.0.0/
+          package.truss
+          bytes.truss
+  build/
+    aarch64-apple-darwin/
+      example
+      .proof-cache
+      .test-baseline</code></pre>
+<p><code>package.truss</code> names the package and selects contracts and providers. Its <code>requires</code> statements identify public contracts and versions, and its <code>bind</code> statements select providers. A function's <code>imports</code> clause gives a resolved contract a local name.</p>
+<p><code>package.lock</code> pins the resolved package identities and source digests, including transitive requirements. Check it into source control alongside the manifest. The installed toolchain resolves bundled packages from the lock. An existing local release must match the pinned contents. <a href="07-packages-and-providers.html">Packages and providers</a></p>
+<p><code>package.tests</code> lists test package names and optional expectations on separate lines. Each case has its own manifest, lock, and entry point. Cases can run the executable, check source, require strict proof replay, or expect a specific source diagnostic. <a href="12-testing.html">Testing Truss programs</a></p>
+<p><code>.test-baseline</code> records inputs from a complete passing package suite. <code>truss test --affected</code> reads it to select cases for the current compiler and target. <a href="12-testing.html#rerun-affected-cases">Affected test selection</a></p>
+<h2 id="independent-verification">Independent verification</h2>
+<h3 id="arm64-macos">ARM64 macOS</h3>
+<p>Give <code>truss-bootstrap verify &lt;package&gt; --image &lt;executable&gt;</code> the image from the self-hosted compiler. The available checks cover selected linked behavior under documented premises.</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>What to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td>A supported import-free entry point and its linked calls.</td>
+</tr>
+<tr>
+<td><code>--function &lt;name&gt;</code></td>
+<td>A supported function, including its admitted input domain, return or trap, and memory and effect claims.</td>
+</tr>
+<tr>
+<td><code>--host</code></td>
+<td>The audited host adapters and resolved library calls in the source-bound call graph.</td>
+</tr>
+<tr>
+<td><code>--heap</code></td>
+<td>A supported closed allocation and storage computation under modeled mapping outcomes.</td>
+</tr>
+<tr>
+<td><code>--mutex</code></td>
+<td>Linked mutex adapters and all constructor predicates and updaters in the admitted record fragment, including the protected-state frame on rejection.</td>
+</tr>
+</tbody>
+</table>
+<p>Use one scope option per command. The report identifies the exact image, sources, and lockfile and states the premises for the checked code. For a linked function, read caller and storage conditions along with the result. <a href="13-reusing-proofs.html">Evidence walkthrough</a></p>
+<p>For a host call, the verifier follows the Mach-O stub to the GOT and requires its symbol and dylib install name to agree in the indirect symbol table and chained fixup. Images retain libSystem as the first dylib. Managed TLS images load <code>@loader_path/libtruss-tls-engine.dylib</code> and report separate <code>darwin.libtruss-tls-engine</code> assumptions for the three engine operations. The loaded libraries supply the host operations under those assumptions.</p>
+<h3 id="gnulinux">GNU/Linux</h3>
+<p>For a static ELF, pass the target and an image produced by <code>truss-bootstrap build</code>. The verifier regenerates the bootstrap's code from the pinned sources and checks the complete ELF image and its syscall thunks. This check depends on the bootstrap's lowering and the reported kernel premises. <a href="compiler/native-verification.html#linux-elf-verification">Static ELF scope</a></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> build <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="at">--offline</span> <span class="at">--locked</span> <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">-o</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span></code></pre></div>
+<p>To check reproducibility of a self-hosted static image, pass that compiler with <code>--compiler</code>. The bootstrap rebuilds using the saved target lock, checks that the inputs still agree, and compares the complete ELF bytes. This check relies on the supplied compiler's checking and lowering. Use <code>--replay-only</code> when the build retained a compatible proof receipt.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="at">--offline</span> <span class="at">--locked</span> <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify <span class="at">--compiler</span> <span class="st">&quot;</span><span class="va">$(</span><span class="bu">command</span> <span class="at">-v</span> truss<span class="va">)</span><span class="st">&quot;</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">--replay-only</span> <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Use the managed native commands for the separately supported <a href="#build-with-pinned-native-libraries">Rustls and SQLite profiles</a>. The managed self-hosted check seals a regenerated candidate against the approved bundle and compares the resulting image. The Darwin scope options apply to Mach-O.</p>
+<h3 id="replay-a-portable-proof">Replay a portable proof</h3>
+<p>Both compilers accept <code>portable-judgment &lt;package&gt; &lt;function&gt;</code> to extract a logical judgment from a supported read-only contract in a pinned package. <code>portable-program &lt;package&gt; &lt;function&gt;</code> extracts access bounds from typed operations over an initialized mutable byte or word slice. It supports straight-line operations and a terminal <code>if</code> whose arms state the exact return and point updates. Each branch gets its own access obligations under the corresponding guard. A terminal call to an earlier local helper includes the helper's access proofs and each precondition instantiated with the caller's arguments. For a shifted mutable subview, the compiler also checks the two endpoint bounds and translates the returned observation and write frame to the parent slice. The package source and lockfile bind the result to the selected function.</p>
+<p>A ranked prefix update over the same view exports the capacity bound at entry and the store bound for an arbitrary iteration under its loop guard. The check matches the counter increment, destination, stored value, returned extent, and preserved suffix to the approved program.</p>
+<p>Generate or regenerate the approved subject from the package you intend to check. A proof producer can then use either compiler.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> portable-program <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> replace <span class="op">&gt;</span> replace.judgments</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> prove-portable replace.judgments <span class="op">&gt;</span> replace.proof</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> replay-portable replace.judgments replace.proof</span></code></pre></div>
+<p>Replay checks every root against the approved subject in program order. Access bounds follow from entry requirements and can use chains of inequalities and equalities. Use <code>check --replay-only</code> for the full source proof cache. <a href="compiler/proof-checker.html#portable-proof-interchange">Portable proof scope</a></p>
+<h2 id="resolve-linked-addresses-to-source">Resolve linked addresses to source</h2>
+<p>On ARM64 macOS, package executables from <code>truss build</code> and <code>truss-bootstrap build</code> retain local Mach-O function symbols. Inspect them with <code>nm -m "$image"</code> or use them as breakpoint names in a debugger. The entry symbol is <code>_main</code>, and ordinary functions have names such as <code>_truss$increment</code>. The self-hosted compiler disambiguates provider functions and specializations with a build-local function number. The bootstrap includes the provider scope and the displayed type arguments of a specialization in its symbols. The symbolization and <code>--debug-traps</code> commands below apply to this target.</p>
+<p>Use <code>truss-bootstrap symbolize</code> with a package executable and the source snapshot and lockfile that built it.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> symbolize <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span> <span class="op">&gt;</span> source-map.json</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> symbolize <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span> <span class="at">--text-offset</span> <span class="st">&quot;</span><span class="va">$offset</span><span class="st">&quot;</span></span></code></pre></div>
+<p>For a loaded program counter, subtract the loaded start address of its <code>__text</code> section. Pass that byte offset in decimal or with a <code>0x</code> prefix. For a self-hosted executable, the command checks the executable layout and binds function ranges through statically reachable linked calls. For a bootstrap executable, it checks the linked instructions against a fresh encoding of the approved source. It checks the source and lockfile identities before reading source locations. The report gives their digests and the SHA-256 digest of the exact executable.</p>
+<p>The <code>truss-source-map-v1</code> JSON report lists functions in text-address order. Each <code>start</code> and <code>end</code> is a byte offset relative to <code>__text</code>, with an exclusive end. A single <code>--text-offset</code> selects the containing function. Each <code>declaration</code> gives a package-relative path and one-based line and Unicode character column. A specialization retains its concrete name and points to the template declaration. Provider locations are relative paths under <code>packages/</code>.</p>
+<p>An address in a separator or the self-hosted image's shared terminal trap is outside the function ranges. To diagnose checked arithmetic, build an executable with <code>--debug-traps</code> using either compiler.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--debug-traps</span> <span class="at">-o</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> symbolize <span class="st">&quot;</span><span class="va">$package</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span> <span class="at">--text-offset</span> <span class="st">&quot;</span><span class="va">$offset</span><span class="st">&quot;</span></span></code></pre></div>
+<p>A failed guard for <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, or <code>modulo</code> stops at a dedicated ARM64 trap instruction. Pass that instruction's offset to see the enclosing function and exact approved expression. When present, <code>arithmetic_traps</code> lists each <code>offset</code> relative to <code>__text</code> and each source extent as file-relative byte offsets with an exclusive <code>end</code>. It also includes the one-based line, Unicode character column, and the expression text. Debug builds use the same source proof checks and support <code>--replay-only</code>. The self-hosted debug image uses unfused native lowering. Use ordinary builds for native performance measurements.</p>
+<h2 id="provider-evidence-commands">Provider evidence commands</h2>
+<p>Use the bootstrap for these commands. <a href="compiler/packages-and-evidence.html#provider-releases">Provider artifact formats and verification scope</a></p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prove-caller</code></td>
+<td>Export evidence tied to the caller source and required contract snapshots.</td>
+</tr>
+<tr>
+<td><code>check-caller</code></td>
+<td>Recheck the approved source providers and replay a separately pinned caller proof.</td>
+</tr>
+<tr>
+<td><code>publish-provider</code></td>
+<td>Export a pinned provider release from a supported self-hosted image.</td>
+</tr>
+<tr>
+<td><code>check-provider</code></td>
+<td>Check a pinned provider release and caller proof against an already-linked image.</td>
+</tr>
+<tr>
+<td><code>lock-providers</code></td>
+<td>Resolve selected releases using approved artifact pins and write a consumer lock.</td>
+</tr>
+<tr>
+<td><code>link-providers</code></td>
+<td>Link verified providers with a caller using the approved lock and evidence.</td>
+</tr>
+</tbody>
+</table>
+<p>On ARM64 macOS, build the locked publisher with the self-hosted toolchain. Export the caller proof from the approved caller package. Use the approved <code>provider_pin</code> and <code>caller_pin</code> when the consumer links.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="st">&quot;</span><span class="va">$publisher</span><span class="st">&quot;</span> <span class="at">-o</span> publisher-image</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> publish-provider <span class="st">&quot;</span><span class="va">$publisher</span><span class="st">&quot;</span> <span class="at">--image</span> publisher-image <span class="at">-o</span> provider.release</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> prove-caller <span class="st">&quot;</span><span class="va">$caller_author</span><span class="st">&quot;</span> <span class="at">-o</span> caller.proof</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> lock-providers <span class="st">&quot;</span><span class="va">$consumer</span><span class="st">&quot;</span> <span class="at">--artifact</span> provider.release <span class="at">--pin</span> <span class="st">&quot;</span><span class="va">$provider_pin</span><span class="st">&quot;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> link-providers <span class="st">&quot;</span><span class="va">$consumer</span><span class="st">&quot;</span> <span class="at">--compiler</span> <span class="st">&quot;</span><span class="va">$self_hosted</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--artifact</span> provider.release <span class="at">--caller-evidence</span> caller.proof <span class="at">--caller-pin</span> <span class="st">&quot;</span><span class="va">$caller_pin</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> consumer-image</span></code></pre></div>
+<p>The bootstrap's <code>prove-caller</code> and <code>check-caller</code> include erased declarations, direct-call mappings, and erased model arguments in the portable caller evidence. The bootstrap reconstructs those steps from the approved source and checks them before replaying the caller certificates. Existing step encodings retain their original representation. Use the self-hosted compiler's <code>check --replay-only</code> or <code>build --replay-only</code> with its own source proof receipt.</p>
+<p>During <code>link-providers</code>, the bootstrap invokes the self-hosted compiler's <code>caller-object &lt;package&gt; -o &lt;path&gt;</code> command to produce caller code with placeholder provider bodies. The linker checks those placeholders and fills in the verified bodies from the releases.</p>
+<p>The hash of an artifact identifies its bytes. Consult the approval record for the caller or provider to determine which pin to trust.</p>
+<hr />
+<p><a href="index.html">Contents</a></p>
+
+<nav class="prevnext"><a class="prev" href="reference-language.html">← Language syntax and built-ins</a><a class="next" href="compatibility.html">Truss compatibility →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Reusing proofs and checking executables · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="13-reusing-proofs-and-checking-executables">13. Reusing proofs and checking executables</h1>
+<p>In the <a href="02-binary-frame.html">frame project</a>, the caller proves that a successful read supplies enough bytes for the header. The proof uses a promise about <code>FrameLength.read</code>. You can replace the provider with a different implementation of that promise, then check the replacement and the original caller evidence together.</p>
+<h2 id="what-each-package-owns">What each package owns</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Claim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net/frame-length</code></td>
+<td><code>FrameLength.read</code> specifies the result for complete and truncated headers. It declares the interface.</td>
+</tr>
+<tr>
+<td><code>net/big-endian-frame-length</code></td>
+<td>Its provider proves that reading the high byte first and combining both bytes satisfies <code>FrameLength</code>.</td>
+</tr>
+<tr>
+<td><code>net/alternate-frame-length</code></td>
+<td>Its provider proves the same contract with an implementation that reads the low byte first.</td>
+</tr>
+<tr>
+<td><code>frame-check</code></td>
+<td>Its caller establishes its proof obligations from the guarantees of <code>FrameLength.read</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The package proof standard puts each package's published evidence in <code>package.proof</code> alongside that package's source. The contract and provider authors may publish separately. The consumer's lock selects the exact packages. The consumer checks the provider's proof and its own calls, so the provider can spend time searching for a derivation once. <a href="compiler/packages-and-evidence.html">Package proof standard</a></p>
+<h2 id="publish-and-check-a-package-proof">Publish and check a package proof</h2>
+<p>The <a href="examples/checked-store/index.html">checked store example</a> has three packages. The contract declares <code>Store.replace</code> and publishes a checked declaration inventory. The provider proves that it returns the old word at one index and only updates the other. The application selects that provider in its own manifest and pins both package snapshots and both proof files.</p>
+<p>Run the application from the repository root. On Linux, first run <code>truss lock programs/checked-store</code> to create the native target lock. The compiler checks the pinned provider proof before checking the caller.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run programs/checked-store</span></code></pre></div>
+<p>You can verify the contract directly in its own package directory. The proof check reconstructs its typed signatures and the scopes of its <code>requires</code> and <code>ensures</code> clauses.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof check programs/checked-store/packages/example/word-store/1.0.0</span></code></pre></div>
+<p>To work as the provider author, stage only the contract in a fresh local store. Copy the two provider source files into the authoring directory. This example uses the ordinary <code>package.lock</code>, which <code>lock --target aarch64-apple-darwin</code> creates on every host and the proof commands read by default. For a provider with variants, pass the target to <code>lock</code> and the proof commands at the public release root. <code>proof update</code> stores the proof in the selected private directory. <a href="07-packages-and-providers.html#select-a-provider-across-targets">Author a provider with variants</a></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">example</span><span class="op">=</span>programs/checked-store/packages/example</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">author</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$author</span><span class="st">/packages/example&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$example</span><span class="st">/inline-store/1.0.0/&quot;</span><span class="pp">*</span>.truss <span class="st">&quot;</span><span class="va">$author</span><span class="st">/&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-R</span> <span class="st">&quot;</span><span class="va">$example</span><span class="st">/word-store&quot;</span> <span class="st">&quot;</span><span class="va">$author</span><span class="st">/packages/example/&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--target</span> aarch64-apple-darwin <span class="st">&quot;</span><span class="va">$author</span><span class="st">&quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof update <span class="st">&quot;</span><span class="va">$author</span><span class="st">&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof inspect <span class="st">&quot;</span><span class="va">$author</span><span class="st">&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> proof check <span class="st">&quot;</span><span class="va">$author</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The inspection reports <code>InlineStore.replace</code>. Check in the generated text <code>package.proof</code> alongside the manifest, lock, and source. You can see the covered declarations and witness steps in a Git diff. During an edit, <code>truss check --target aarch64-apple-darwin "$author"</code> checks new work in the provider against the same lock. Once a consumer locks the new revision, an ordinary build requires its evidence. To see the producer reject an incorrect implementation, change the assignment from <code>words[other]</code> to <code>words[place]</code> and rerun <code>truss proof update</code>.</p>
+<p>Packages can publish evidence for several operations in one file. For example, <code>InlineVec</code> publishes evidence for all five operations over <code>Storage&lt;Element&gt;</code> before any consumer declares its element type. The consumer checks the element's ownership and layout, then emits native code for it. The <a href="https://github.com/finiteloop/truss/blob/main/bootstrap/tests/fixtures/package-proof">standalone proof fixture</a> also exercises <code>truss build --replay-only</code> against a published root proof. <a href="library/collections/vec/inline/index.html">InlineVec provider</a></p>
+<h2 id="reuse-existing-library-proofs">Reuse existing library proofs</h2>
+<p>The installed toolchain supplies the standard library releases with their published <code>package.proof</code> files. Ordinary <code>truss check</code>, <code>truss build</code>, and <code>truss test</code> read the evidence named by the consumer's lock, admit the dependency claims in dependency order, and check the caller's own uses of the contract. A missing or invalid pinned proof fails verification. The same package layout and commands apply to third-party releases.</p>
+<p>When every selected provider ships evidence, <code>truss build --replay-only</code> can work from a fresh build directory. An application that needs extra witnesses for its own obligations can publish them in its own <code>package.proof</code>.</p>
+<p>When an edit changes a package you own, <code>truss proof update</code> checks its current source and replaces stale evidence. A caller can then lock the revised release. When a package publishes a generic theorem, a new type argument uses that theorem under its stated premises. Truss checks the concrete type's membership and layout as part of specialization.</p>
+<p>Standard-library releases ship their proofs with their sources. A release with variants includes the proof for each implementation. The contributor workflow uses the same commands as the example above. <a href="https://github.com/finiteloop/truss/blob/main/CONTRIBUTING.md#publish-standard-library-proofs">Publish standard-library proofs</a></p>
+<h2 id="replay-a-builds-proof-cache">Replay a build's proof cache</h2>
+<p>Start with a fresh copy of the frame checker and build it with the self-hosted compiler.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">frame</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$work</span><span class="st">/frame-check&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> programs/frame-check/main.truss programs/frame-check/package.truss programs/frame-check/package.lock <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-R</span> programs/frame-check/packages <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="va">image</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$frame</span><span class="st">/build/aarch64-apple-darwin/frame-check&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span> <span class="at">--replay-only</span></span></code></pre></div>
+<p>A default build retains affine proof certificates in <code>build/aarch64-apple-darwin/.proof-cache</code> inside the package. The replay command checks those certificates against the current proof obligations. A certificate records steps the checker can replay to derive an arithmetic fact. A missing certificate or a failed replay makes <code>--replay-only</code> fail. After editing a proof, rerun the plain <code>truss build</code> command above to allow fresh proof search and refresh the cache. <a href="compiler/proof-checker.html#affine-replay">Affine certificate replay</a></p>
+<h2 id="inspect-a-linked-function">Inspect a linked function</h2>
+<p>The independent verifier uses the approved package sources and lockfile to inspect the instructions of a supported function in a self-hosted build.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span> <span class="at">--function</span> payload_fits</span></code></pre></div>
+<p>Read the <code>scope</code> and <code>premises</code> lines together. This report covers the linked function's return or trap, memory bounds, effects, and final borrowed memory. The premises include a valid call, sufficient aligned stack, and a readable, initialized byte slice with representable addresses. The report also gives the executable, source, and lockfile digests. Each check concerns that exact build and its stated execution conditions.</p>
+<p>The proof cache and the linked report answer different questions. Replay checks whether the source obligations follow from their premises. The linked check compares the selected machine code with the approved source behavior in its supported scope. A test run adds an observation for the input that actually ran.</p>
+<h2 id="reuse-the-caller-proof-after-a-provider-swap">Reuse the caller proof after a provider swap</h2>
+<p>Export the caller evidence while the original provider is selected.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> prove-caller <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span> <span class="at">-o</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/caller.proof&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">caller_pin</span><span class="op">=</span><span class="va">$(</span><span class="ex">shasum</span> <span class="at">-a</span> 256 <span class="st">&quot;</span><span class="va">$work</span><span class="st">/caller.proof&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{print $1}&#39;</span><span class="va">)</span></span></code></pre></div>
+<p>This file records evidence about the caller and the exact required contract snapshots. It is separate from the compiler's build cache. The binding identifies the provider that meets the contract, and the caller's proofs apply the contract's public promises.</p>
+<p>The local store you copied contains a second provider. It reads the low byte first and adds it before the high-byte contribution. Both implementations satisfy the original <code>FrameLength</code> contract. <a href="examples/frame-check/files/packages/net/alternate-frame-length/1.0.0/alternate.truss.html">Alternative provider</a></p>
+<p>Select the new provider in the copy of the manifest, lock it, and rebuild.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s@net/big-endian-frame-length@net/alternate-frame-length@&#39;</span> <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/package.truss&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/package.truss&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/package.truss&quot;</span> <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/package.truss&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The new lock selects <code>net/alternate-frame-length@1.0.0</code>. The caller still imports <code>FrameLength</code> and runs with the same frame. Its source and the required contract snapshot agree with the original caller proof.</p>
+<p>Publish evidence for the new provider and check it against the rebuilt image using the original <code>caller.proof</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> publish-provider <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span> <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/alternate.release&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">provider_pin</span><span class="op">=</span><span class="va">$(</span><span class="ex">shasum</span> <span class="at">-a</span> 256 <span class="st">&quot;</span><span class="va">$work</span><span class="st">/alternate.release&quot;</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;{print $1}&#39;</span><span class="va">)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> check-provider <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--artifact</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/alternate.release&quot;</span> <span class="at">--pin</span> <span class="st">&quot;</span><span class="va">$provider_pin</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--caller-evidence</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/caller.proof&quot;</span> <span class="at">--caller-pin</span> <span class="st">&quot;</span><span class="va">$caller_pin</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--image</span> <span class="st">&quot;</span><span class="va">$image</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The report says <code>replayed provider and caller evidence</code> and identifies the original caller pin and the newly approved provider pin. It checks the replacement against the contract and verifies the selected linked entry and its borrowed calls. Repeat the original <code>verify --function payload_fits</code> command to inspect just that function again.</p>
+<p>Try changing payload byte <code>10</code> to <code>11</code> in the caller's <code>main.truss</code>. Rebuild and run the executable. The frame still passes, but repeating <code>check-provider</code> with the original caller proof fails because the source snapshot changed. The certificate applies to the exact caller and required contract snapshots.</p>
+<p>The walkthrough takes pins from files you created. When receiving evidence from someone else, use independently approved pins to select the artifacts you intend to check. Provider releases can also be linked offline from a local mirror. <a href="compiler/packages-and-evidence.html#provider-releases">Offline provider releases</a></p>
+<hr />
+<p>← <a href="12-testing.html">Testing Truss programs</a> · <a href="index.html">Contents</a> · <a href="14-bytes-text-streams.html">Bytes, text, and streams</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="12-testing.html">← 12. Testing Truss programs</a><a class="next" href="14-bytes-text-streams.html">14. Bytes, text, and streams →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service daemon · Truss</title>
+<link rel="stylesheet" href="../../assets/highlight.css">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../about.html">About</a>
+    <a href="../../examples/index.html">Examples</a>
+    <a href="../../library/index.html">Standard library</a>
+    <a href="../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="service-daemon">Service daemon</h1>
+<p><code>service-daemon DIRECTORY LEAF</code> starts a worker that forwards stdin to its supervisor through a nonblocking pipe. Supply <code>DIRECTORY</code> as an absolute host path and <code>LEAF</code> as a single name of at most 255 bytes. The supervisor drains at most 1 MiB and waits for a successful worker exit. It checks for SIGINT, SIGTERM, or expiration of a shared 30-second monotonic deadline while draining and waiting. On cancellation it closes its pipe endpoint and reaps any outstanding worker. <a href="../../examples/service-daemon/files/linux/README.md.html">ARM64 Linux build and check</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="at">--offline</span> programs/service-daemon</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">daemon</span><span class="op">=</span>programs/service-daemon/build/aarch64-apple-darwin/service-daemon</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">directory</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;completed input\n&#39;</span> <span class="kw">|</span> <span class="st">&quot;</span><span class="va">$daemon</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$directory</span><span class="st">&quot;</span> latest</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="st">&quot;</span><span class="va">$directory</span><span class="st">/latest&quot;</span></span></code></pre></div>
+<p>Exit status 0 reports publication and synchronization. Status 1 reports a worker, pipe, filesystem, or signal operation failure. Status 2 reports invalid arguments, 3 an input above the limit, and 4 a stopped supervisor or unavailable clock. Status 5 means the rename succeeded and synchronization is uncertain. Status 6 means the replacement failed and staging cleanup is uncertain.</p>
+<p>For an accepted invocation, the supervisor attempts one untimed JSON completion record on stderr after any worker and file cleanup. The message is <code>service-daemon finished</code> and the numeric <code>exit_status</code> field matches the operation's status. The level is <code>info</code> for status 0, <code>warn</code> for status 4, and <code>error</code> for other statuses. An incorrect argument count prints the usage line.</p>
+<p>The log write is synchronous and can delay process exit. Formatting failures and returning sink failures preserve the operation's status. The daemon makes one delivery attempt, so a failed write may leave a partial record. With default signal handling, a stderr pipe whose reader has closed can terminate the process with SIGPIPE. <a href="../../library/log/structured/index.html">Structured formatter</a> · <a href="../../library/log/sink/index.html">Standard log streams</a></p>
+<p>The supervisor owns the <code>Signal</code> subscription on its original thread. It acquires the subscription after the worker starts and closes it after pipe, worker, and publication cleanup. Closing restores the mask in effect when the supervisor subscribed, preserving the SIGINT and SIGTERM blocks installed by <code>ProcessWorkers</code> before the fork.</p>
+<p>The replacement helper opens the destination directory once. It creates a new <code>.truss-replace-</code> entry through that descriptor, writes the complete contents, and syncs and closes the staged file. It checks for cancellation just before renaming the stage over the selected leaf. Cancellation at this check removes the stage and preserves the prior file. A successful rename proceeds to directory synchronization. The prefix is reserved for staging. Staging names use a monotonic timestamp and a collision counter, and exclusive creation protects existing names. The new entry uses owner read/write permissions subject to the host umask.</p>
+<p>Run the native cases and replay with the pinned local library.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> test programs/service-daemon</span></code></pre></div>
+<p>The Truss checks bound the paths and transfer offsets, enforce handle consumption, and check the completion helper returns the original status and passes a bounded formatted prefix to the sink. The replacement fixture exercises rejected destinations, preservation after failure, expiry before rename, and publication including an empty file. The child fixture compares the exact file produced from 131,075 bytes transferred by a forked worker. The claims assume returning host operations, sole ownership of the signal subscription and child reaping, staging entries controlled by the caller, and a storage device that honors the returning file synchronization calls.</p>
+<p>The shared live harness takes absolute paths to the two compiler builds. Run it in an empty directory. It delivers SIGINT and SIGTERM separately while each worker is blocked on input and checks the exit status, worker reap, retained file, and absence of staging files. It compares the complete stderr records for success, worker failure, and cancellation, checks that stdout is empty, and checks successful publication with a read-only stderr descriptor. It uses <code>pgrep</code> for process visibility on Darwin.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> /path/to/checkout/programs/service-daemon/linux/native-cases.sh /path/to/c0/daemon /path/to/c2/daemon</span></code></pre></div>
+<h2 id="relay-through-an-executable">Relay through an executable</h2>
+<p>Pass an absolute <code>EXECUTABLE</code> path followed by up to 120 arguments to run a direct child with its own stdin and stdout pipes. The argument strings occupy at most 65,536 bytes including their NUL terminators. The child receives an empty environment and inherits stderr.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;completed input\n&#39;</span> <span class="kw">|</span> <span class="st">&quot;</span><span class="va">$daemon</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$directory</span><span class="st">&quot;</span> latest /bin/cat</span></code></pre></div>
+<p>The forked feeder owns the potentially blocking read from daemon stdin. The supervisor owns the separate <code>Subprocess.Child</code> and interleaves nonblocking writes to its stdin with drains of its stdout. Transfer buffers are 4096 bytes. The supervisor closes child stdin after feeder EOF, collects at most 1 MiB of stdout, and publishes only after stdout EOF and successful exit from both children. The same rooted replacement stages, syncs, renames, and syncs the destination directory.</p>
+<p>When child I/O stops making progress, the supervisor waits up to five milliseconds for the requested live child directions under the same deadline. Pending bytes enable stdin interest. After feeder EOF, the supervisor can wait on remaining stdout. While the feeder can supply another chunk, the supervisor retains its short signal wait. It checks signals and deadline again after child readiness and drains stdout until the counted transfer returns EOF.</p>
+<p>The supervisor uses the existing SIGINT, SIGTERM, and 30-second deadline checks while either child is active. Cancellation closes both directions and reaps the exact two direct children before reporting status 4. Launch failure and a nonzero child exit report status 1. A relative executable path or out-of-range arguments report status 2. Output above 1 MiB reports status 3. An arbitrary command's descendants and inherited stderr remain governed by that command and the host.</p>
+<p>The Truss proofs check argument packing, transfer counters, and the copied output extent. The linked checks verify the selected child stdin/stdout routes on ARM64 Darwin and static ARM64 Linux. The returning host transfers, sole child reaping, and rooted-directory synchronization premises also apply to exec mode.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> programs/service-daemon/check-exec.sh darwin <span class="st">&quot;</span><span class="va">$bootstrap</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$self_hosted</span><span class="st">&quot;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> programs/service-daemon/check-exec.sh linux <span class="st">&quot;</span><span class="va">$bootstrap</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$self_hosted</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$local_arm64_image_id</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The runner checks both compiler stages offline. It relays a binary payload, checks literal arguments and the empty environment, exercises the exact output limit, and retains the previously published file after launch failure, child exit 127, over-limit output, SIGINT, and SIGTERM. It tracks both direct PIDs during cancellation and checks for staging residue.</p>
+
+
+  </main>
+</div>
+<script src="../../assets/search-index.js"></script>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

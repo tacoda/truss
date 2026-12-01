@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Packages, imports, and providers · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="7-packages-imports-and-providers">7. Packages, imports, and providers</h1>
+<p>A package is a directory with a <code>package.truss</code> manifest. The compiler reads the <code>.truss</code> sources in that package together. Use ordinary subdirectories to organize sources. A nested directory with its own manifest is a separate package unless the enclosing manifest lists it as a private target variant. Separate packages let a program keep independent examples and test cases in its own tree. <a href="12-testing.html">Test packages</a></p>
+<p>A package is the unit you publish and version. A contract is a declaration of the behavior callers may rely on. A provider is an implementation of that contract. A contract and its providers can share a package or live in separately versioned packages, including in different repositories.</p>
+<h2 id="require-a-contract-and-bind-a-provider">Require a contract and bind a provider</h2>
+<p>The <a href="02-binary-frame.html">binary frame project</a> has this package manifest.</p>
+<pre class="truss"><code>package &quot;frame-check&quot; {
+    requires FrameLength from &quot;net/frame-length&quot; version &quot;1.0.0&quot;
+    bind FrameLength to provider &quot;net/big-endian-frame-length&quot; version &quot;1.0.0&quot;
+}</code></pre>
+<p>The <code>requires</code> line makes the published <code>FrameLength</code> contract available to the package. The <code>bind</code> line chooses an implementation for that contract. Both lines request exact versions. The contract ID <code>net/frame-length</code> and provider ID <code>net/big-endian-frame-length</code> can belong to independently maintained packages.</p>
+<p>A function opts into the dependency using <code>imports</code>. This function from <a href="examples/frame-check/files/main.truss.html">the project source</a> names the imported contract <code>Frame</code> within its body.</p>
+<pre class="truss"><code>function payload_fits(bytes: &amp;Slice&lt;UInt8&gt;) -&gt; Bool
+    imports Frame = FrameLength
+    effects { read(bytes) }
+{
+    match Frame.read(bytes) {
+        Success(length) =&gt; {
+            proof { assert bytes.len &gt;= 2 }
+            UnsignedWord(length) &lt;= bytes.len - 2
+        },
+        Error(_) =&gt; false,
+    }
+}</code></pre>
+<p><code>FrameLength</code> names the contract in the package manifest. <code>Frame</code> is a local alias for calling its functions and naming its public types, as in <code>Frame.ParseError</code>. The caller can use the contract's guarantee that success implies a two-byte header. The provider's private helpers and representation stay inside the implementation. See <a href="09-writing-contracts.html">Writing contracts</a> for the declarations behind those guarantees.</p>
+<h2 id="select-a-provider-across-targets">Select a provider across targets</h2>
+<p>The <code>bind</code> declaration chooses a provider by public package ID and version. The build target chooses which variant of that release to use, if the release has variants. The same filesystem binding works on ARM64 macOS, ARM64 Linux, and Linux amd64.</p>
+<pre class="truss"><code>package &quot;file-tool&quot; {
+    requires Files from &quot;truss/io/files&quot; version &quot;1.0.0&quot;
+    bind Files to provider &quot;truss/io/files/local&quot; version &quot;1.0.0&quot;
+}</code></pre>
+<p>Use an ordinary package when its source and dependencies work on every supported target. For example, a program can choose the linear or hash <code>ScalarMap</code> provider independently of the output target. When a provider needs target-specific source or dependencies, give it a single public release root. Its <code>package.truss</code> contains only <code>variant</code> declarations. <a href="library/collections/scalar-map/index.html">ScalarMap providers</a></p>
+<pre class="truss"><code>package &quot;truss/io/files/local&quot; {
+    variant &quot;aarch64-apple-darwin&quot; path &quot;macos&quot;
+    variant &quot;aarch64-unknown-linux-gnu&quot; path &quot;linux&quot;
+    variant &quot;x86_64-unknown-linux-gnu&quot; path &quot;linux&quot;
+}</code></pre>
+<p>Each <code>path</code> names a direct child directory of the release root. List each supported target once. Several triples can select the same directory, as the two Linux targets do here. Resolution fails when a variant package has no entry for the requested target.</p>
+<p>The private variant directory contains the implementation sources, its <code>package.proof</code>, and an ordinary <code>package.truss</code> with the same package ID as the release root. Put the variant's <code>requires</code>, <code>bind</code>, and any Git <code>source</code> declarations in that private manifest. For the implemented contract, the manifest declares <code>requires</code> without a corresponding <code>bind</code>. Declare dependencies on their public package IDs and versions. The resolver applies the same output target throughout the dependency graph. Point local path dependencies, workspace mappings, and Git source subdirectories at the public release root. <a href="library/io/files/local/package.truss.html">Files release manifest</a> · <a href="library/io/files/local/linux/package.truss.html">Linux variant manifest</a></p>
+<p>Author and check evidence from the release root with the dependencies available locally. For example, this selects the ARM64 Linux variant.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">target</span><span class="op">=</span>aarch64-unknown-linux-gnu</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--offline</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof update <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof inspect <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof check <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> proof check <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Publish the target locks at the release root and the proof beside the selected implementation. A shared directory has one published proof. Replay it for each target that selects the directory. Consumers create their own matching target locks, which pin the release and selected variant manifests, sources, and dependency proofs. Use the same target when checking or building. <a href="compiler/packages-and-evidence.html#packages-and-source-layout">Lock and proof identities</a></p>
+<h2 id="resolve-releases-from-git">Resolve releases from Git</h2>
+<p>Each published package has an ID and an exact release version. The Git tag for <code>truss/collections/vec</code> version <code>1.0.0</code> is <code>truss/collections/vec@1.0.0</code>. First-party <code>truss/</code> packages come from the Truss repository. Truss reads the part of the ID after <code>truss/</code> as a path under <code>library/</code> at the tagged commit. A third-party dependency declares its repository and directory explicitly.</p>
+<pre class="truss"><code>package &quot;frame-check&quot; {
+    requires FrameLength from &quot;git.example.org/river/frame/contract&quot; version &quot;1.2.0&quot;
+    bind FrameLength to provider &quot;git.example.org/river/frame/inline&quot; version &quot;1.1.0&quot;
+    source &quot;git.example.org/river/frame/contract&quot; git &quot;https://git.example.org/river/frame.git&quot; subdir &quot;contract&quot;
+    source &quot;git.example.org/river/frame/inline&quot; git &quot;https://git.example.org/river/frame.git&quot; subdir &quot;inline&quot;
+}</code></pre>
+<p>For Git releases, publish the contract and provider in separate packages with their own proofs. One repository can host both. Tag a provider with variants once per release, with the selector manifest, private variants, and publisher locks in the tagged commit. In a standalone consumer, run <code>truss lock --target &lt;triple&gt;</code> to resolve the tags for that target. The package lock records the exact dependency graph and digests. Its companion source lock records the repositories, commits, and directories used to obtain those inputs. Commit both files. A fresh checkout can run <code>truss fetch --locked --target &lt;triple&gt;</code> to restore the locked target's packages to its local store.</p>
+<p>For an offline build from a prepared store, use the matching target lock.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">target</span><span class="op">=</span>x86_64-unknown-linux-gnu</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> fetch <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Darwin uses <code>package.lock</code> and <code>package.sources.lock</code>. Linux uses <code>package.&lt;target&gt;.lock</code> and, for Git acquisitions, <code>package.&lt;target&gt;.sources.lock</code>. When creating or refreshing a lock with <code>truss lock --offline --target &lt;triple&gt;</code>, the selected graph must be available locally. A lock for another target can supply previously approved commits for shared releases. If the requested target selects a different variant of one of those releases, the toolchain checks it against that commit.</p>
+<p>For an ordinary consumer package, use <code>truss outdated</code> to discover Git upgrades and <code>truss update --dry-run</code> to preview them. Run <code>truss update</code> to advance eligible packages together or <code>truss update PACKAGE@VERSION</code> to request an exact release. <code>truss update --patch</code> limits the search to patch releases. These commands use the ordinary lock pair. After applying an update, relock each Linux target you build.</p>
+<p>To change the dependencies of a provider with variants, edit the dependency declarations in the relevant private <code>package.truss</code>. Run <code>truss lock --target &lt;triple&gt;</code> from the public release root for each affected target, then replay the variant's proof against the new lock.</p>
+<p>If a Git lock or update is interrupted while publishing files, rerun <code>truss lock</code> with the same target to recover the approved inputs. Add <code>--offline</code> to refresh the lock after a local manifest edit while preserving existing Git pins.</p>
+<h2 id="work-with-local-packages">Work with local packages</h2>
+<p>A <code>truss.workspace</code> file selects sources for work in a shared checkout. A <code>package ID VERSION</code> line selects a first-party package from its path under <code>library/</code>. A <code>package ID VERSION PATH</code> line can give a package an explicit path relative to the workspace file. A workspace build reads the matching package files in place and uses prepared releases for other coordinates. <code>truss fetch --locked --target &lt;triple&gt;</code> can restore previously approved release inputs while you edit the workspace manifest. For a one-time override, run <code>truss build --override 'truss/collections/vec@1.0.0=../truss/library/collections/vec'</code>. A workspace <code>truss lock</code> saves the selected development graph in <code>package.dev.lock</code> for Darwin or <code>package.&lt;target&gt;.dev.lock</code> for Linux. <code>truss build --locked</code> checks against the saved graph.</p>
+<p>A package built alongside a sibling can refer directly to its package directory. These paths resolve relative to the manifest that declares them. Publishable packages use exact release dependencies and can select their live sources through the workspace map during development.</p>
+<pre class="truss"><code>package &quot;frame-check&quot; {
+    requires FrameLength from path &quot;../frame-contract&quot;
+    bind FrameLength to provider path &quot;../fast-frame&quot;
+}</code></pre>
+<h2 id="resolve-dependencies-and-check-pins">Resolve dependencies and check pins</h2>
+<p>The installed toolchain resolves bundled standard-library packages offline during ordinary package commands. For a new package that uses bundled or other local dependencies, write its lock with <code>truss lock --offline</code>. Run <code>truss fetch --offline --locked --target &lt;triple&gt; &lt;package&gt;</code> to restore dependencies for a specific target. Without <code>--target</code>, <code>truss fetch --locked</code> reads <code>package.lock</code>, including on Linux.</p>
+<p>Within a consuming package, the local store uses each dependency's manifest ID and version, such as <code>packages/truss/io/files/1.0.0/</code>. A provider has its own ID. The binary frame project includes its own local store in <code>programs/frame-check/packages/</code>. The lock records the root manifest, target, resolved dependencies, and content pins. Commit it alongside the manifest for reproducible builds.</p>
+<p>To see a content pin catch a change, copy the frame project and first check its existing lockfile.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="va">frame</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$work</span><span class="st">/frame-check&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> programs/frame-check/main.truss programs/frame-check/package.truss programs/frame-check/package.lock <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-R</span> programs/frame-check/packages <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Then add a newline to the selected provider in the copy and check again.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;\n&#39;</span> <span class="op">&gt;&gt;</span> <span class="st">&quot;</span><span class="va">$frame</span><span class="st">/packages/net/big-endian-frame-length/1.0.0/big_endian.truss&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check <span class="st">&quot;</span><span class="va">$frame</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The self-hosted compiler reports <code>missing or stale package.lock. Run truss lock.</code> The newline changes the content digest. Restoring the original file restores the pin. For a reviewed change to your own dependencies, use <code>truss lock "$frame"</code> and inspect the updated lockfile. <a href="13-reusing-proofs.html">Reusing proofs and checking executables</a> walks through an intentional provider replacement.</p>
+<h2 id="own-the-evidence-with-the-source">Own the evidence with the source</h2>
+<p>The package proof standard defines a <code>package.proof</code> beside each implementation's sources. A provider publishes it at the package root or in each private variant directory. The provider's proof covers conformance to the public contract. A contract package can publish evidence for its own public lemmas. An application can publish its caller proof with its source. The proof can use the public contract directly, so a different conforming provider can satisfy the same requirement. The selected packages and their evidence are pinned in the application's lock. The checked store example exercises direct provider publication and pinned import in both compilers. <a href="13-reusing-proofs.html#publish-and-check-a-package-proof">Publish and check a package proof</a> · <a href="compiler/packages-and-evidence.html">Package proof standard</a></p>
+<hr />
+<p>← <a href="06-errors-and-cleanup.html">Errors and cleanup</a> · <a href="index.html">Contents</a> · <a href="08-effects-and-host-interfaces.html">Effects and host interfaces</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="06-errors-and-cleanup.html">← 6. Errors and cleanup</a><a class="next" href="08-effects-and-host-interfaces.html">8. Effects and host interfaces →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

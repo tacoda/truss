@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truss · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<p>Truss</p>
+<h1 id="truss">Truss</h1>
+<h2 id="overview">Overview</h2>
+<p>Truss is a programming language optimized for agent-written software. Truss aims to make software more reliable, secure, and performant by embracing the unique strengths of AI agents.</p>
+<p>Traditional programming languages were designed for the ergonomics of human authors, effectively optimizing for the convenience of writing code. Truss, in contrast, assumes code is no longer written by hand, but instead written by AI agents. This fundamental assumption changes most of the design considerations for Truss relative to traditional programming languages:</p>
+<table>
+<thead>
+<tr>
+<th>Traditional programming language</th>
+<th>Truss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimize for human editing</td>
+<td>Optimize for human verification</td>
+</tr>
+<tr>
+<td>Optimize for convenience</td>
+<td>Optimize for correctness</td>
+</tr>
+<tr>
+<td>Minimize human authoring time</td>
+<td>Spend tokens at authoring time to improve enduring correctness and performance</td>
+</tr>
+</tbody>
+</table>
+<p>Rather than optimizing for authoring convenience, Truss requires quite a bit of reasoning at authoring time to verify a program's correctness and performance. That tradeoff is sensible for agent-written software because it is not a burden to the software engineer and the one-time token spend can produce software with enduring robustness.</p>
+<p>Popular programming languages like Rust are a small step in this direction, providing compile-time memory safety — making Rust code a bit harder to write for humans, but a fantastic language target for AI. Truss takes this idea a few steps further, formally verifying behaviors well beyond memory management.</p>
+<p>I (<a href="https://backchannel.org/">Bret Taylor</a>) think we will probably rewrite most software written before AI because that software is imperfect, insecure, and slow. I would like to have software that is provably correct, verifiably secure, and incredibly fast, and I would like to be able to use agents to produce software of unparalleled scale and complexity that has those qualities.</p>
+<p>Truss is just a prototype, but I was hoping to start a conversation about the platforms we need to design to achieve that vision.</p>
+<h2 id="how-truss-works">How Truss Works</h2>
+<p>The atomic unit of a Truss <strong>package</strong> is a contract. A <strong>contract</strong> specifies data structures and functions along with their formally verified behaviors, including what they return, what memory they can access, and what state they can change.</p>
+<p><strong>Providers</strong> implement contracts. For example, a <code>Map</code> contract could have multiple providers, a <code>HashMap</code> and a <code>SortedMap</code>. Each provider must <em>provably</em> satisfy all the claims in the contract, and each provider provides evidence of their conformance in the form of a <strong>proof</strong> alongside the implementation source code.</p>
+<pre class="text"><code>library/collections/map/
+  map.truss             # The Map contract
+  package.truss         # Map dependencies
+  inline/
+    inline_map.truss    # InlineMap implementation of Map
+    package.truss       # InlineMap dependencies
+    package.proof       # Evidence that InlineMap satisfies Map
+  sorted/
+    sorted_map.truss    # SortedMap implementation of Map
+    package.truss       # SortedMap dependencies
+    package.proof       # Evidence that SortedMap satisfies Map</code></pre>
+<p>When your program uses <code>Map</code>, the Truss compiler will generate a proof of its correctness by relying on the claims in the <code>Map</code> contract without having to independently verify each provider.</p>
+<p>When you bind <code>Map</code> to a provider like <code>InlineMap</code>, Truss uses the supplied evidence in <code>package.proof</code> to independently verify its conformance, a simple validation process that can be an order of magnitude faster than constructing the proof itself.</p>
+<p>This approach enables formal verification to scale with large code bases, pushing the majority of the work of formal verification to package authors; when you publish a package, you spend as many tokens generating proofs as you do writing the code, and the programs depending on your package don’t need to recreate your efforts.</p>
+<p>Truss brings verification all the way to code generation. A provider proves that it implements the contract. The compiler proves that its translation preserves the body’s observable behavior. A separate-compilation rule proves that the guarantee survives linking against conforming implementations.</p>
+<h2 id="example">Example</h2>
+<p>We’re going to make a package that replaces one element in a slice of <code>UInt64</code> words and returns the value it overwrote.</p>
+<pre class="text"><code>replace-element/
+  package.truss
+  replace_element.truss
+  inline/
+    package.truss
+    inline_replace_element.truss
+    package.proof</code></pre>
+<h3 id="declare-the-contract">Declare the Contract</h3>
+<p>Declare the contract in <code>replace_element.truss</code>. The contract guarantees that the element at <code>index</code> is replaced by <code>value</code>, and also protects against buffer overflow:</p>
+<pre class="truss"><code>contract ReplaceElement {
+    function replace(words: &amp;mutable Slice&lt;UInt64&gt;, index: UInt64, value: UInt64) -&gt; UInt64
+        requires index &lt; words.len
+        ensures result == old(words[index])
+            and snapshot(words) == update(old(snapshot(words)), index, value)
+        terminates
+        effects { read(words), write(words) }
+}</code></pre>
+<h3 id="define-the-provider">Define the Provider</h3>
+<p>Define the provider in <code>inline_replace_element.truss</code>:</p>
+<pre class="truss"><code>implementation InlineReplaceElement of ReplaceElement {
+    function replace(words: &amp;mutable Slice&lt;UInt64&gt;, index: UInt64, value: UInt64) -&gt; UInt64 {
+        let previous = words[index]
+        words[index] = value
+        previous
+    }
+}</code></pre>
+<h3 id="generate-the-contract-conformance-proof">Generate the Contract Conformance Proof</h3>
+<p>Now that we’ve defined an implementation, we can generate a proof that it satisfies the <code>ReplaceElement</code> contract. The result of that proof lives side-by-side with the implementation so that clients of this package don’t need to reproduce the effort to prove conformance to the contract.</p>
+<p>To generate the proof, we run this command in the provider directory, which emits the <code>package.proof</code> file:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> proof update</span></code></pre></div>
+<h3 id="use-the-package">Use the Package</h3>
+<p>To use the package in a program, you create a dependency on <code>ReplaceElement</code> and bind it to the provider:</p>
+<pre class="truss"><code>package &quot;hello-world&quot; {
+    requires ReplaceElement from &quot;replace-element&quot; version &quot;1.0.0&quot;
+    bind ReplaceElement to provider &quot;replace-element/inline&quot; version &quot;1.0.0&quot;
+}</code></pre>
+<h3 id="try-it-yourself">Try it Yourself</h3>
+<p>Build and run your first program in the <a href="01-getting-started.html">getting-started chapter</a>.</p>
+<h2 id="examples-in-the-standard-library">Examples in the Standard Library</h2>
+<p>If you want to get a sense of what Truss contracts can guarantee, take a look at the examples in the included standard library:</p>
+<ol type="1">
+<li><a href="library/collections/sort/index.html"><strong>Sort</strong></a> — Sort a table by one column and every key keeps its original payload, even when keys repeat.</li>
+<li><a href="library/crypto/sha256/index.html"><strong>SHA-256</strong></a> — The streaming contract proves that the digest covers exactly the bytes accepted, in order, however you split them across calls.</li>
+<li><a href="library/network/http/client/http-one/index.html"><strong>HTTP response framing</strong></a> — The parser finds exactly where the headers end even when the final blank line is split across reads. The bytes that follow are still available to the body reader.</li>
+<li><a href="library/archive/zip/extract/index.html"><strong>ZIP extraction</strong></a> — If extraction fails halfway through, the reported file and byte counts cover exactly the prefix whose publication was confirmed.</li>
+<li><a href="library/encoding/json/index.html"><strong>JSON strings</strong></a> — The contract proves which Unicode character an escape sequence represents and exactly where the next character begins, including when two escapes encode a single character.</li>
+<li><a href="library/network/poll/index.html"><strong>Socket readiness</strong></a> — A delayed event for a closed connection cannot be accepted for a new connection that reuses the same slot.</li>
+<li><a href="library/hash/crc32/index.html"><strong>CRC-32</strong></a> — A proof using the shipping checksum loop shows that any split of the same bytes, including empty chunks, gives the same checksum as one pass.</li>
+<li><a href="library/memory/owned-buffer/index.html"><strong>Owned byte buffers</strong></a> — A successful append keeps every original byte and adds exactly the bytes supplied. If the append fails, the caller gets back the original allocation and contents.</li>
+</ol>
+<h2 id="using-truss">Using Truss</h2>
+<p><a href="01-getting-started.html#install-from-source">Install Truss from source</a> to write and run packages. For compiler development, see <a href="https://github.com/finiteloop/truss/blob/main/CONTRIBUTING.md#build-the-toolchain">Build the toolchain</a>.</p>
+<h3 id="using-the-compiler">Using the Compiler</h3>
+<p>The <code>truss</code> command supports the following operations:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--version</code></td>
+<td>Print the compiler's release version.</td>
+</tr>
+<tr>
+<td><code>lock [package] [--target &lt;triple&gt;]</code></td>
+<td>Resolve declared dependencies and provider variants for the output target and write its package lock.</td>
+</tr>
+<tr>
+<td><code>fetch --locked [package]</code></td>
+<td>Restore pinned dependencies from the bundled library, local cache, or recorded Git sources.</td>
+</tr>
+<tr>
+<td><code>proof update|check|inspect [package]</code></td>
+<td>Generate, independently replay, or describe the package’s published evidence.</td>
+</tr>
+<tr>
+<td><code>check [package]</code></td>
+<td>Check types, contracts, and proofs at the source level.</td>
+</tr>
+<tr>
+<td><code>build [package]</code></td>
+<td>Check the package and emit a native executable for the selected target.</td>
+</tr>
+<tr>
+<td><code>run [package] [-- &lt;args&gt;...]</code></td>
+<td>Build for the host and run the executable. Arguments after <code>--</code> go to the program.</td>
+</tr>
+<tr>
+<td><code>test [package]</code></td>
+<td>Run the pinned cases in <code>package.tests</code>. Use <code>--list</code> to preview cases, <code>--case &lt;name&gt;</code> for exact selection, or <code>--affected</code> to compare with the last complete passing run.</td>
+</tr>
+<tr>
+<td><code>format [--check | --stdout] &lt;file.truss&gt;...</code></td>
+<td>Format Truss source files in place, check their formatting, or print the formatted source of one file.</td>
+</tr>
+<tr>
+<td><code>verify [package] --image &lt;executable&gt;</code></td>
+<td>Use the Rust verifier to independently check selected linked code and host bindings in a self-hosted build against the pinned package.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="index.html">Truss Language Guide</a></li>
+<li><a href="compiler/index.html">Truss Compiler Design</a></li>
+<li><a href="library/index.html">Truss Standard Library</a></li>
+</ul>
+<h2 id="contact-information">Contact Information</h2>
+<p>Truss is a project from <a href="https://backchannel.org/">Bret Taylor</a>.</p>
+
+
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

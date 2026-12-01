@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard library and toolchain limits · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="standard-library-and-toolchain-limits">Standard library and toolchain limits</h1>
+<p>Browse the <a href="library/index.html">standard-library index</a> for package source and documentation. Declare the package versions you use in <code>package.truss</code>. The installed toolchain resolves its bundled releases offline.</p>
+<h2 id="find-a-capability">Find a capability</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="library/collections/index.html">Collections</a></td>
+<td>Vectors, bounded deques and min-heaps, maps, in-place sorting, and bounded word collections.</td>
+</tr>
+<tr>
+<td><a href="library/memory/index.html">Memory</a></td>
+<td>Owned byte regions and buffers, arenas, and bounded byte operations.</td>
+</tr>
+<tr>
+<td><a href="library/encoding/index.html">Encoding</a></td>
+<td>Byte order, UTF-8, typed JSON fields, counted JSON and CSV streams, Base64, hexadecimal bytes, variable-length integers, exact decimals, and journal record framing.</td>
+</tr>
+<tr>
+<td><a href="library/hash/index.html">Hashing</a></td>
+<td>Streaming Adler-32, CRC-32, and CRC-32C checksums.</td>
+</tr>
+<tr>
+<td><a href="library/archive/index.html">Archives</a></td>
+<td>Counted ustar and local PAX member headers, classic ZIP and ZIP64 member decoding, deterministic multi-entry ZIP writing, and rooted extraction.</td>
+</tr>
+<tr>
+<td><a href="library/compress/index.html">Compression</a></td>
+<td>Raw DEFLATE, gzip, and zlib decoding and writing, with counted incremental readers and fixed-Huffman writers.</td>
+</tr>
+<tr>
+<td><a href="library/mime/index.html">MIME</a></td>
+<td>Media-type parsing and bounded streaming multipart framing.</td>
+</tr>
+<tr>
+<td><a href="library/io/index.html">I/O</a></td>
+<td>Native byte paths, validated relative path components, files and rooted directories, reusable byte windows, and counted transfers through native file and pipe streams.</td>
+</tr>
+<tr>
+<td><a href="library/network/index.html">Network</a></td>
+<td>IPv4 and IPv6 addresses, DNS resolution, TCP, UDP, Unix pathname streams, TLS, URL references, an <a href="library/network/http/client/index.html">HTTP client</a> and an <a href="library/network/http/server/index.html">HTTPS service</a> with protocol negotiation, HTTP/1.x framing, HTTP/2 framing and flow control, routing, and conditional static-file responses.</td>
+</tr>
+<tr>
+<td><a href="library/system/index.html">System</a></td>
+<td>Clocks, deadlines, cancellation, shutdown signals, counted environment lookup, explicit subprocess environments, deadline-aware child pipe readiness, process workers, and nonblocking pipes.</td>
+</tr>
+<tr>
+<td><a href="library/database/index.html">Database</a></td>
+<td>Shared <code>Sql</code> over file-backed SQLite and TLS-protected PostgreSQL with SCRAM on ARM64 Darwin and Linux. Scripted sessions, checked pooling and FIFO admission, and PostgreSQL query cancellation.</td>
+</tr>
+<tr>
+<td><a href="library/crypto/index.html">Cryptography</a></td>
+<td>Streaming SHA-256, HMAC-SHA-256, PBKDF2-SHA-256, and system randomness on ARM64 Darwin and Linux.</td>
+</tr>
+<tr>
+<td><a href="library/log/structured/index.html">Logging</a></td>
+<td>Bounded text or JSON records with levels, typed fields, optional Unix timestamps, and counted delivery to <a href="library/log/sink/index.html">standard streams</a>.</td>
+</tr>
+<tr>
+<td><a href="library/text/index.html">Text</a></td>
+<td>Owned validated UTF-8, scalar iteration, boundary-checked copies, counted formatting, Unicode properties, default uppercasing, lowercasing and case folding, NFC and NFD normalization, and regular expressions.</td>
+</tr>
+<tr>
+<td><a href="library/testing/index.html">Testing</a></td>
+<td>Scripted HTTP/1.x handler exchanges.</td>
+</tr>
+</tbody>
+</table>
+<p>Look for a capability's public contract to see what the caller can rely on. The provider’s source and documentation describe its checked evidence, tests, and host assumptions.</p>
+<h2 id="provider-availability">Provider availability</h2>
+<p>For a provider with target variants, read its release manifest to see which targets select an implementation. The same contract can have different providers and host premises on each target. <a href="07-packages-and-providers.html#select-a-provider-across-targets">Provider selection</a></p>
+<table>
+<thead>
+<tr>
+<th>Capability or example</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spawn</code>, <code>parallel_each</code>, channels, mutexes</td>
+<td>ARM64 macOS and static ARM64 and amd64 Linux executables. <a href="16-concurrency.html">Concurrency</a></td>
+</tr>
+<tr>
+<td><code>http-client</code> and Keychain TLS</td>
+<td>The example uses the public client exchange provider for HTTPS. It negotiates HTTP/2 or HTTP/1.1 and performs one GET or HEAD exchange. <a href="examples/http-client/files/package.truss.html">HTTP client manifest</a> · <a href="17-http-service.html#run-the-live-https-application">Linux HTTPS example</a></td>
+</tr>
+<tr>
+<td>Native streams, rooted ZIP extraction, configured DNS</td>
+<td>The system providers select the same Linux implementation on ARM64 and amd64. <a href="library/io/stream/native/system/package.truss.html">Native stream variants</a> · <a href="library/archive/zip/extract/system/package.truss.html">Rooted ZIP variants</a> · <a href="library/network/dns/configured/client/system/package.truss.html">Configured DNS variants</a></td>
+</tr>
+<tr>
+<td>Owned SQLite and PostgreSQL pools</td>
+<td>Both Linux architectures select the Linux pool providers. Use the matching native bundle for the database backend. <a href="library/database/sql/pool/owned/sqlite/package.truss.html">SQLite pool variants</a> · <a href="library/database/sql/pool/owned/postgres/package.truss.html">PostgreSQL pool variants</a></td>
+</tr>
+<tr>
+<td>SQLite and managed Rustls</td>
+<td>Use the approved native bundle and lock for the target and the selected profile. <a href="reference-toolchain.html#build-with-pinned-native-libraries">Native build commands</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="foreign-dependencies">Foreign dependencies</h2>
+<p>Collections, codecs, compression, archive formats, text processing, URL parsing, and HTTP framing run in Truss. File access, storage allocation, and network I/O use the corresponding host providers.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Where the work runs</th>
+<th>Evidence and host premises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLS streams, reactors, and the macOS TLS client</td>
+<td>Truss owns TCP, readiness, deadline policy, and counted transfers. An isolated Rustls adapter with <code>ring</code> handles the TLS protocol, certificate validation, and cryptography through three foreign calls. Explicit PEM roots are supported. The macOS HTTP client can also use Security.framework for host trust.</td>
+<td>The checked Truss providers validate the operation and transfer bounds. The managed linker binds the exact approved adapter and loader dependencies. TLS protocol and cryptographic behavior remain engine premises. <a href="library/network/tls-stream/engine/backend/index.html">Engine boundary</a> · <a href="library/network/tls/index.html">TLS client</a></td>
+</tr>
+<tr>
+<td>Darwin Keychain TLS server</td>
+<td>Secure Transport handles TLS 1.2. Security and CoreFoundation provide certificate and identity handling. The private key stays in the Keychain.</td>
+<td>Truss checks the socket and context ownership, readiness, and transfer bounds. The Security framework supplies the approved private-key operation and handshake behavior. <a href="library/network/tls-server/index.html">Keychain server</a></td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>The database engine is the macOS system SQLite library or the approved Linux SQLite bundle. Truss wraps the selected connection, statement, binding, and column operations.</td>
+<td>Source checks cover Truss ownership and callers' use of the contract. SQLite supplies SQL execution, transactions, and persistence. <a href="library/database/sqlite/system/index.html">SQLite source</a> · <a href="compiler/native-code.html#native-bundle-approval">Native bundle approval</a></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Truss implements message framing, query and parameter handling, cancellation, and SCRAM. The underlying TLS connection uses the Rustls engine.</td>
+<td>Truss checks the client against its protocol and transport contracts. The server supplies database behavior, and the TLS engine supplies peer authentication. <a href="library/database/postgres/wire/index.html">Wire protocol</a> · <a href="library/database/postgres/scram/index.html">SCRAM</a></td>
+</tr>
+<tr>
+<td>Name resolution</td>
+<td>The macOS system provider calls <code>getaddrinfo</code> and <code>freeaddrinfo</code>. The DNS wire parser and the configured UDP and TCP resolver run in Truss.</td>
+<td>The system provider checks names and copies bounded results under the host resolver premises. The configured resolver uses caller-supplied endpoints, deadlines, and the selected network transport. <a href="library/network/dns/index.html">DNS providers</a></td>
+</tr>
+<tr>
+<td>OS capabilities</td>
+<td>Files, memory mapping, sockets, clocks, pipes, processes, and signals use target host interfaces. The randomness provider uses kernel entropy. SHA-256, HMAC-SHA-256, and PBKDF2-SHA-256 run in Truss.</td>
+<td>The linked checks cover the supported adapters and report the OS assumptions. <a href="08-effects-and-host-interfaces.html">Host effects</a> · <a href="library/crypto/index.html">Crypto sources</a></td>
+</tr>
+</tbody>
+</table>
+<p>The TLS engine contract is the replacement boundary for a future Truss TLS implementation. The transport, configuration codec, and callers bind that contract independently of the Rustls adapter. The configured DNS resolver already offers a Truss path when callers can select their resolver endpoints. A replacement for the Keychain server would still need a host interface for non-exportable private keys. <a href="library/network/tls-stream/engine/backend/tls_backend.truss.html">TLS engine contract</a> · <a href="library/network/dns/resolver/index.html">Resolver policy</a></p>
+<h2 id="supported-behavior-and-limits">Supported behavior and limits</h2>
+<ul>
+<li><strong>Target.</strong> Bind providers by their public package IDs. The output target selects any <a href="07-packages-and-providers.html#select-a-provider-across-targets">provider variants</a>. The installed toolchain defaults to the installation target for ordinary builds. Use <code>--target &lt;triple&gt;</code> to cross-build against a matching package lock.</li>
+<li><strong>Function layout.</strong> An ordinary Truss function accepts up to eight parameters. On ARM64, the first eight argument words travel in registers and any further words travel on the stack. Results of up to eight words return in registers. For results of nine through fifteen words the caller supplies storage. Use slices or owned storage for large collections. <a href="compiler/native-code.html">Calling conventions by target</a></li>
+<li><strong>Generics and collections.</strong> The compiler checks each linked specialization at its explicit type arguments. The generic <code>Map</code> uses built-in key equality, and <code>Sort</code> offers operations for integer or byte keys. <code>OwningMap</code> offers a table owner for 64-bit keys and values, with a choice of linear or hash provider. Both providers check that a hit returns the associated value and a miss proves the key absent. <a href="11-generics-storage-collections.html#parameterize-a-record-and-a-function">Generic contracts</a> · <a href="library/collections/sort/index.html">Sort</a> · <a href="library/collections/owning-map/table.html">Owning map</a></li>
+<li><strong>Proofs.</strong> A source contract can express arithmetic bounds, quantified claims over initialized sequences, and user-defined model predicates and lemmas. A linked check identifies the executable code it covers and the premises for that result. <a href="10-proving-a-contract.html">Source proofs</a> · <a href="13-reusing-proofs.html">Reading an evidence report</a></li>
+<li><strong>Tasks.</strong> <code>spawn</code> starts named terminating workers with transferable arguments and restricted effects. Use explicit cancellation checks and join the worker. The channel API provides one sender, one receiver, and bounded nonblocking operations. The web database service handles HTTPS through a reactor and uses separate processes for database work. <a href="16-concurrency.html">Concurrency</a> · <a href="examples/web-database/files/live/README.md.html">Web database</a></li>
+</ul>
+<hr />
+<p><a href="index.html">Contents</a></p>
+
+<nav class="prevnext"><a class="prev" href="compatibility.html">← Truss compatibility</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

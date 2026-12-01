@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tar.truss · library/archive/tar/tar.truss · Truss</title>
+<link rel="stylesheet" href="../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../about.html">About</a>
+    <a href="../../../examples/index.html">Examples</a>
+    <a href="../../../library/index.html">Standard library</a>
+    <a href="../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<div class="src-head">
+  <div class="breadcrumb">library / archive / tar / tar.truss</div>
+  <a class="gh-link" href="https://github.com/finiteloop/truss/blob/main/library/archive/tar/tar.truss">View on GitHub ↗</a>
+</div>
+<h1 class="src-title">tar.truss</h1>
+<div class="sourceCode" id="cb1"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>record TarHeader <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    name_bytes<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    prefix_bytes<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    size<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    uid<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    gid<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    mtime<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    directory<span class="op">:</span> Bool<span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>record TarBody <span class="op">{</span> end<span class="op">:</span> UnsignedWord<span class="op">,</span> next<span class="op">:</span> UnsignedWord<span class="op">,</span> blocks<span class="op">:</span> UnsignedWord <span class="op">}</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> TarRead <span class="op">{</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    TarHeaderReady(TarHeader)<span class="op">,</span> TarEnd<span class="op">,</span> TarIncomplete<span class="op">,</span> TarMalformed<span class="op">,</span> TarChecksumMismatch<span class="op">,</span> TarUnsupported(UInt8)<span class="op">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> TarWrite <span class="op">{</span> TarWritten<span class="op">,</span> TarShortBuffer<span class="op">,</span> TarInvalidInput <span class="op">}</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>contract Tar <span class="op">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Read the next ustar header, or two complete zero blocks at end of archive.</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Path bytes are at offsets 0 and 345 with the returned name and prefix lengths.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    function read_header(input<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;</span>) <span class="op">-&gt;</span> TarRead</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        effects <span class="op">{</span> read(input) <span class="op">}</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>            TarHeaderReady(header) <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">512</span> and header<span class="op">.</span>name_bytes <span class="op">&gt;</span> <span class="dv">0</span> and header<span class="op">.</span>name_bytes <span class="op">&lt;=</span> <span class="dv">100</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>                and header<span class="op">.</span>prefix_bytes <span class="op">&lt;=</span> <span class="dv">155</span> and header<span class="op">.</span>size <span class="op">&lt;=</span> <span class="dv">8589934591</span> and header<span class="op">.</span>mode <span class="op">&lt;=</span> <span class="dv">4095</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>                and (<span class="cf">if</span> header<span class="op">.</span>directory <span class="op">{</span> header<span class="op">.</span>size <span class="op">==</span> <span class="dv">0</span> and input[<span class="dv">156</span>] <span class="op">==</span> <span class="ch">&#39;5&#39;</span> <span class="op">}</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">else</span> <span class="op">{</span> input[<span class="dv">156</span>] <span class="op">==</span> <span class="ch">&#39;0&#39;</span> or input[<span class="dv">156</span>] <span class="op">==</span> <span class="dv">0</span> <span class="op">}</span>)<span class="op">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>            TarEnd <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">1024</span><span class="op">,</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>            TarIncomplete <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&lt;</span> <span class="dv">1024</span><span class="op">,</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>            TarMalformed <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">512</span><span class="op">,</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>            TarChecksumMismatch <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">512</span><span class="op">,</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>            TarUnsupported(kind) <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">512</span> and input[<span class="dv">156</span>] <span class="op">==</span> kind<span class="op">,</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Resolve a complete data and padding window from the start of the body.</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    function body_extent(size<span class="op">:</span> UnsignedWord<span class="op">,</span> start<span class="op">:</span> UnsignedWord<span class="op">,</span> limit<span class="op">:</span> UnsignedWord) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span>TarBody<span class="op">&gt;</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        requires start <span class="op">&lt;=</span> limit</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>            <span class="cn">Some</span>(body) <span class="op">=&gt;</span> size <span class="op">&lt;=</span> <span class="dv">8589934591</span> and start <span class="op">&lt;=</span> body<span class="op">.</span>end and body<span class="op">.</span>end <span class="op">&lt;=</span> body<span class="op">.</span>next and body<span class="op">.</span>next <span class="op">&lt;=</span> limit</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>                and to_natural(body<span class="op">.</span>end) <span class="op">==</span> to_natural(start) <span class="op">+</span> to_natural(size)</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>                and to_natural(body<span class="op">.</span>next) <span class="op">==</span> to_natural(start) <span class="op">+</span> <span class="dv">512</span> <span class="op">*</span> to_natural(body<span class="op">.</span>blocks)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>                and body<span class="op">.</span>next <span class="op">-</span> body<span class="op">.</span>end <span class="op">&lt;</span> <span class="dv">512</span><span class="op">,</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>            <span class="cn">None</span> <span class="op">=&gt;</span> <span class="cn">true</span><span class="op">,</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Write a deterministic ustar header for a regular file or directory.</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    function write_header(name<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;,</span> prefix<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;,</span> size<span class="op">:</span> UnsignedWord<span class="op">,</span> directory<span class="op">:</span> Bool<span class="op">,</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        output<span class="op">:</span> <span class="op">&amp;</span>mutable Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;</span>) <span class="op">-&gt;</span> TarWrite</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        effects <span class="op">{</span> read(name)<span class="op">,</span> read(prefix)<span class="op">,</span> read(output)<span class="op">,</span> write(output) <span class="op">}</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>            TarWritten <span class="op">=&gt;</span> output<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">512</span> and <span class="dv">0</span> <span class="op">&lt;</span> name<span class="op">.</span>len and name<span class="op">.</span>len <span class="op">&lt;=</span> <span class="dv">100</span> and prefix<span class="op">.</span>len <span class="op">&lt;=</span> <span class="dv">155</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>                and size <span class="op">&lt;=</span> <span class="dv">8589934591</span> and (<span class="cf">if</span> directory <span class="op">{</span> size <span class="op">==</span> <span class="dv">0</span> and output[<span class="dv">156</span>] <span class="op">==</span> <span class="ch">&#39;5&#39;</span> <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span> output[<span class="dv">156</span>] <span class="op">==</span> <span class="ch">&#39;0&#39;</span> <span class="op">}</span>)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>                and same_bytes(output<span class="op">,</span> <span class="dv">512</span><span class="op">,</span> old(output)<span class="op">,</span> <span class="dv">512</span><span class="op">,</span> output<span class="op">.</span>len <span class="op">-</span> <span class="dv">512</span>)<span class="op">,</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>            TarShortBuffer <span class="op">=&gt;</span> output<span class="op">.</span>len <span class="op">&lt;</span> <span class="dv">512</span> and unchanged(output)<span class="op">,</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>            TarInvalidInput <span class="op">=&gt;</span> unchanged(output)<span class="op">,</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Write two end blocks, preserving the rest of the destination.</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    function write_end(output<span class="op">:</span> <span class="op">&amp;</span>mutable Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;</span>) <span class="op">-&gt;</span> Bool</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        effects <span class="op">{</span> write(output) <span class="op">}</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">if</span> result <span class="op">{</span> output<span class="op">.</span>len <span class="op">&gt;=</span> <span class="dv">1024</span> and same_bytes(output<span class="op">,</span> <span class="dv">1024</span><span class="op">,</span> old(output)<span class="op">,</span> <span class="dv">1024</span><span class="op">,</span> output<span class="op">.</span>len <span class="op">-</span> <span class="dv">1024</span>) <span class="op">}</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> <span class="op">{</span> output<span class="op">.</span>len <span class="op">&lt;</span> <span class="dv">1024</span> and unchanged(output) <span class="op">}</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+
+
+
+  </main>
+</div>
+<script src="../../../assets/search-index.js"></script>
+<script src="../../../assets/site.js"></script>
+</body>
+</html>

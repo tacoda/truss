@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>postgres_scram.truss · library/database/postgres/scram/postgres_scram.truss · Truss</title>
+<link rel="stylesheet" href="../../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../../about.html">About</a>
+    <a href="../../../../examples/index.html">Examples</a>
+    <a href="../../../../library/index.html">Standard library</a>
+    <a href="../../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<div class="src-head">
+  <div class="breadcrumb">library / database / postgres / scram / postgres_scram.truss</div>
+  <a class="gh-link" href="https://github.com/finiteloop/truss/blob/main/library/database/postgres/scram/postgres_scram.truss">View on GitHub ↗</a>
+</div>
+<h1 class="src-title">postgres_scram.truss</h1>
+<div class="sourceCode" id="cb1"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> SCRAM_SHA256_VERIFIER_BYTES<span class="op">:</span> UnsignedWord <span class="op">=</span> <span class="dv">44</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> ScramMechanism <span class="op">{</span> ScramSha256<span class="op">,</span> ScramSha256Plus<span class="op">,</span> UnrecognizedScramMechanism <span class="op">}</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> ScramRejection <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    ScramMessageLimit<span class="op">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    MalformedScramAttributes<span class="op">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    MandatoryScramExtension<span class="op">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    ScramNonceMismatch<span class="op">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ScramSaltLimit<span class="op">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    InvalidScramBase64<span class="op">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    InvalidScramIterations<span class="op">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    ScramIterationLimit<span class="op">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>record ScramSpan <span class="op">{</span> start<span class="op">:</span> UnsignedWord<span class="op">,</span> end<span class="op">:</span> UnsignedWord <span class="op">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>record ScramChallenge <span class="op">{</span> nonce<span class="op">:</span> ScramSpan<span class="op">,</span> salt<span class="op">:</span> ScramSpan<span class="op">,</span> iterations<span class="op">:</span> UInt32 <span class="op">}</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> ScramFirst <span class="op">{</span> ScramFirstReady(ScramChallenge)<span class="op">,</span> ScramFirstRejected(ScramRejection) <span class="op">}</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> ScramFinal <span class="op">{</span> ScramVerifier(ScramSpan)<span class="op">,</span> ScramServerError(ScramSpan)<span class="op">,</span> ScramFinalRejected(ScramRejection) <span class="op">}</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>contract PostgresScram <span class="op">{</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Recognize one complete SASL mechanism name without a C terminator.</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    function mechanism(input<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;</span>) <span class="op">-&gt;</span> ScramMechanism effects <span class="op">{</span> read(input) <span class="op">}</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>            ScramSha256 <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">==</span> <span class="dv">13</span><span class="op">,</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>            ScramSha256Plus <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">==</span> <span class="dv">18</span><span class="op">,</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>            UnrecognizedScramMechanism <span class="op">=&gt;</span> <span class="cn">true</span><span class="op">,</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Inspect server-first SASL data, excluding the outer wire framing.</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The salt limit counts encoded bytes. The nonce must extend the exact</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="co">// client nonce with at least one printable noncomma ASCII byte.</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    function server_first(input<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;,</span> client_nonce<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;,</span> max_message<span class="op">:</span> UnsignedWord<span class="op">,</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        max_salt<span class="op">:</span> UnsignedWord<span class="op">,</span> max_iterations<span class="op">:</span> UInt32) <span class="op">-&gt;</span> ScramFirst effects <span class="op">{</span> read(input)<span class="op">,</span> read(client_nonce) <span class="op">}</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>            ScramFirstRejected(_) <span class="op">=&gt;</span> <span class="cn">true</span><span class="op">,</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>            ScramFirstReady(challenge) <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&lt;=</span> max_message and client_nonce<span class="op">.</span>len <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>                and challenge<span class="op">.</span>nonce<span class="op">.</span>start <span class="op">==</span> <span class="dv">2</span> and challenge<span class="op">.</span>nonce<span class="op">.</span>end <span class="op">&lt;=</span> input<span class="op">.</span>len</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>                and challenge<span class="op">.</span>nonce<span class="op">.</span>end <span class="op">-</span> challenge<span class="op">.</span>nonce<span class="op">.</span>start <span class="op">&gt;</span> client_nonce<span class="op">.</span>len</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>                and same_bytes(input<span class="op">,</span> challenge<span class="op">.</span>nonce<span class="op">.</span>start<span class="op">,</span> client_nonce<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> client_nonce<span class="op">.</span>len)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>                and challenge<span class="op">.</span>nonce<span class="op">.</span>end <span class="op">&lt;</span> challenge<span class="op">.</span>salt<span class="op">.</span>start and challenge<span class="op">.</span>salt<span class="op">.</span>start <span class="op">&lt;</span> challenge<span class="op">.</span>salt<span class="op">.</span>end</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>                and challenge<span class="op">.</span>salt<span class="op">.</span>end <span class="op">&lt;=</span> input<span class="op">.</span>len and challenge<span class="op">.</span>salt<span class="op">.</span>end <span class="op">-</span> challenge<span class="op">.</span>salt<span class="op">.</span>start <span class="op">&lt;=</span> max_salt</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>                and challenge<span class="op">.</span>iterations <span class="op">&gt;</span> <span class="dv">0</span> and challenge<span class="op">.</span>iterations <span class="op">&lt;=</span> max_iterations<span class="op">,</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Classify server-final SASL data. A verifier is only a span of encoded</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="co">// bytes. Authentication requires comparing the decoded verifier.</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    function server_final(input<span class="op">:</span> <span class="op">&amp;</span>Slice<span class="op">&lt;</span>UInt8<span class="op">&gt;,</span> max_message<span class="op">:</span> UnsignedWord) <span class="op">-&gt;</span> ScramFinal effects <span class="op">{</span> read(input) <span class="op">}</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        ensures <span class="cf">match</span> result <span class="op">{</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>            ScramFinalRejected(_) <span class="op">=&gt;</span> <span class="cn">true</span><span class="op">,</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>            ScramVerifier(verifier) <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&lt;=</span> max_message and verifier<span class="op">.</span>start <span class="op">==</span> <span class="dv">2</span> and verifier<span class="op">.</span>end <span class="op">&lt;=</span> input<span class="op">.</span>len</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>                and verifier<span class="op">.</span>end <span class="op">-</span> verifier<span class="op">.</span>start <span class="op">==</span> SCRAM_SHA256_VERIFIER_BYTES<span class="op">,</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>            ScramServerError(message) <span class="op">=&gt;</span> input<span class="op">.</span>len <span class="op">&lt;=</span> max_message and message<span class="op">.</span>start <span class="op">==</span> <span class="dv">2</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>                and message<span class="op">.</span>start <span class="op">&lt;</span> message<span class="op">.</span>end and message<span class="op">.</span>end <span class="op">&lt;=</span> input<span class="op">.</span>len<span class="op">,</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>        terminates</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+
+
+
+  </main>
+</div>
+<script src="../../../../assets/search-index.js"></script>
+<script src="../../../../assets/site.js"></script>
+</body>
+</html>

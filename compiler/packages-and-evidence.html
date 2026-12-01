@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages and evidence · Truss</title>
+<link rel="stylesheet" href="../assets/highlight.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../about.html">About</a>
+    <a href="../examples/index.html">Examples</a>
+    <a href="../library/index.html">Standard library</a>
+    <a href="../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../about.html" data-page="about.html">About Truss</a></li><li><a href="../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="packages-and-evidence">Packages and evidence</h1>
+<h2 id="packages-and-source-layout">Packages and source layout</h2>
+<p>A package publishes proofs at <code>package.proof</code> beside the manifest for its sources. For a provider with private variants, the public root owns <code>package.truss</code> and the target locks. The selected private directory supplies the manifest, sources, and proof for that implementation. A contract publishes its proved public lemmas, a provider publishes conformance and an application can publish its own function proofs. Coverage includes every public provider operation and the model obligations and helper declarations it needs, even when a consumer calls only one operation. An empty claim table represents a checked declaration-only package when the checker reconstructs an empty inventory. <a href="../07-packages-and-providers.html#select-a-provider-across-targets">Author a provider with variants</a></p>
+<table>
+<thead>
+<tr>
+<th>Identity</th>
+<th>What it selects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Release coordinate</td>
+<td>A package ID and exact version.</td>
+</tr>
+<tr>
+<td>Source and distribution pins</td>
+<td>The exact package sources and evidence bytes. Two derivations of one judgment can have different evidence pins.</td>
+</tr>
+<tr>
+<td>Public theorem</td>
+<td>The nominal interface, typed statement, binders, effects and referenced definitions.</td>
+</tr>
+<tr>
+<td>Proof subject</td>
+<td>The precise typed declaration, applicable rules, implementation and semantic dependencies for a claim.</td>
+</tr>
+<tr>
+<td>Native realization</td>
+<td>Approved target bytes, layout, ABI and relocations.</td>
+</tr>
+<tr>
+<td>Validation receipt</td>
+<td>A checked result for those inputs under the accepting checker's policy.</td>
+</tr>
+</tbody>
+</table>
+<p>A package's lock pins its dependencies and excludes its own output proof. An importer's lock pins the selected release sources and evidence. Published evidence must replay against those pins with a cold cache and dependency proof search disabled. <a href="../bootstrap/src/package_proof.rs.html">Rust package checker</a> · <a href="../compiler/package_proof.truss.html">Self-hosted package checker</a></p>
+<p>For a provider with variants, the manifest pin hashes the concatenation of the two 32-byte SHA-256 digests of the release manifest and selected variant manifest, in that order. The source and evidence pins cover the selected variant. The resolver uses the same output target for its transitive dependencies. Source proof replay checks the obligations from those sources against the pinned imports. A linked check uses the selected target's ABI and has its own scope and premises. <a href="../compiler/native-code.html#versioned-bindings">Native bindings</a></p>
+<h2 id="git-publishing-and-resolution">Git publishing and resolution</h2>
+<p>Each target lock records the exact dependency graph and digests. Its companion source lock binds to that lock's digest and records Git repositories, full commits and package subdirectories. Initial acquisition resolves exact release tags. Locked Git acquisition uses the recorded commit, verifies the package snapshot and stages it atomically. A mismatched lock pair fails validation. A package owns its source files up to nested package boundaries.</p>
+<p>Git acquisition stages private variant directories as part of the tagged release. It validates the selected variant against the target lock. A previously approved commit can supply another target's variant, whose inputs are checked against that same commit.</p>
+<p>An explicit override or workspace source map selects a local source in the root resolution. Dependency workspaces carry no authority over that selection. The bundled catalog can supply matching first-party packages offline. An online build outside a workspace can restore missing Git inputs from its approved source lock. <code>--locked</code> requires the selected graph to match its lock. <code>--offline</code> restricts acquisition to local inputs. Offline target locks can reuse approved Git commits for dependencies shared with another target. <a href="../07-packages-and-providers.html">Package commands</a> · <a href="../bootstrap/src/package_acquisition.rs.html">Rust acquisition</a> · <a href="../bootstrap/src/package_acquisition/locks.rs.html">Acquisition lock reader</a></p>
+<h2 id="text-format">Text format</h2>
+<p>Both compilers read and write canonical <code>truss-proof-v1</code> text.</p>
+<pre class="text"><code>file        = &quot;truss-proof-v1&quot; LF (LF claim)* (LF witness)* EOF
+claim       = &quot;claim &quot; declaration &quot; {&quot; LF
+              &quot;  subject &quot; digest LF (&quot;  root &quot; digest LF)* &quot;}&quot; LF
+declaration = (&quot;lemma&quot; | &quot;operation&quot; | &quot;support&quot;) &quot; &quot; qualified
+            | &quot;function &quot; name
+            | &quot;lowering &quot; target &quot; at &quot; uint
+              &quot; unsigned-remainder-mask retain &quot; uint
+witness     = &quot;witness &quot; rule &quot; &quot; digest &quot; for &quot; digest &quot; {&quot; LF
+              (&quot;  &quot; step LF)+ &quot;}&quot; LF
+rule        = &quot;affine&quot; | &quot;logic-v1&quot; | &quot;logic-v2&quot;
+qualified   = name &quot;.&quot; name
+target      = name | qualified</code></pre>
+<p>Use the spaces shown and LF line endings through the final newline. Names are ASCII <code>[A-Za-z_][A-Za-z0-9_]*</code>, digests are 64 lowercase hexadecimal digits and decimal integers have no leading zeroes except <code>0</code>. In a declaration, <code>uint</code> is a <code>u32</code>. An empty claim inventory consists of the header line alone.</p>
+<p>Claim keys sort by kind in the order <code>lemma</code>, <code>operation</code>, <code>support</code>, <code>lowering</code>, <code>function</code>, then by owner and member in byte order and numeric site. Each claim has at most 128 roots in reconstructed obligation order. A lowering has zero roots. Witnesses sort by numeric rule family, then judgment digest and block digest. Claim keys and block IDs are unique, every root names an existing block and every block has a referring root. <a href="../bootstrap/src/package_proof_text.rs.html">Rust text reader and writer</a> · <a href="../compiler/package_proof_text.truss.html">Truss reader</a> · <a href="../compiler/package_proof_text_write.truss.html">Truss writer</a></p>
+<h2 id="witness-identity-and-replay">Witness identity and replay</h2>
+<p>The first witness digest is its block ID and the second selects its judgment. The block ID hashes the concatenation of the numeric rule as <code>u16</code>, payload byte count as <code>u64</code> and typed payload with SHA-256. All integers in the payload use little-endian order and digests are 32 raw bytes. The distribution pin hashes the published file bytes.</p>
+<ul>
+<li><strong>Rule 1, portable logic.</strong> Eight-byte <code>TRLGC\x01\0\0</code> or <code>TRLGC\x02\0\0</code> magic, judgment digest, <code>u16</code> step count, then seven-byte steps. Each step stores a <code>u8</code> tag and three <code>u16</code> operands in text order, with unused operands zero. The tags in the table are their row numbers starting at 1. A witness has 1 to 128 steps. <code>pN</code> selects a premise, <code>tN</code> selects a term and <code>@N</code> selects an earlier step. The final step must establish the exact reconstructed goal.</li>
+<li><strong>Rule 2, affine.</strong> Judgment digest, <code>u32</code> certificate byte count and a certificate beginning with its <code>u32</code> step count. Text steps are <code>premise N</code> (tag byte 0 followed by a <code>u16</code> index), <code>negated-goal</code> (tag byte 1) and <code>combine W * @A + V * @B</code> (tag byte 2 followed by the two <code>u16</code> row indices and two positive <code>i128</code> weights). A witness has 1 to 16,641 steps. Indices are zero-based, premise indices are below 256 and the combine indices must refer to earlier rows. Replay checks the rows against the approved premises and requires a final contradiction.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Logic step</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assume pN</code></td>
+<td>Select a premise.</td>
+</tr>
+<tr>
+<td><code>left @N</code></td>
+<td>Project the left conjunct.</td>
+</tr>
+<tr>
+<td><code>right @N</code></td>
+<td>Project the right conjunct.</td>
+</tr>
+<tr>
+<td><code>instantiate @A tW @B</code></td>
+<td>Instantiate universal <code>@A</code> with witness <code>tW</code> and its exact bound <code>@B</code>.</td>
+</tr>
+<tr>
+<td><code>conjoin @A @B</code></td>
+<td>Form a conjunction.</td>
+</tr>
+<tr>
+<td><code>introduce-witness tE tW @P</code></td>
+<td>Introduce existential <code>tE</code> with witness <code>tW</code> using its bound and instantiated body in <code>@P</code>.</td>
+</tr>
+<tr>
+<td><code>chain-order @A @B</code></td>
+<td>Compose order facts at their common middle term. Version 2.</td>
+</tr>
+<tr>
+<td><code>reverse-equality @N</code></td>
+<td>Reverse an equality. Version 2.</td>
+</tr>
+</tbody>
+</table>
+<p>The checker reconstructs each claim subject, obligation count and root judgments from the approved source and checks every required declaration, including claims whose deterministic checks need zero roots. Authoring can replay a previous witness against an unchanged judgment after a source edit changes the declaration's subject seal. Import checking reuses in-process acceptance for validated pins and context. <a href="../compiler/proof-checker.html">Checker rules and bounds</a> · <a href="../bootstrap/src/package_proof.rs.html">Rust subject and block identity</a> · <a href="../compiler/package_proof_write.truss.html">Truss proof publication</a></p>
+<h3 id="unsigned-remainder-choice">Unsigned remainder choice</h3>
+<p>The checked optional lowering covers a pure, nongeneric function or provider operation whose typed body loads its single unsigned parameter, loads a constant divisor, computes the remainder and returns it at the same width. The remainder site has ordinal 2. The compiler checks that the divisor is <code>2^n</code> with <code>0 &lt; n &lt; width</code> at widths 8, 16, 32 and 64. The mask retains the lowest <code>n</code> bits. Omitting the choice selects ordinary lowering. An invalid choice fails verification.</p>
+<p>The subject hashes the ASCII domain <code>truss-package-unsigned-remainder-mask-v1</code> with its terminating zero byte, the 32-byte definition digest, owner and member strings, <code>u32(site)</code>, <code>u32(n)</code>, <code>u8(width)</code> and <code>u64(divisor)</code> in order. Strings have a <code>u32</code> byte count followed by their bytes. A provider uses its checked definition digest and implementation name. An ordinary function uses the package source identity and an empty owner. <a href="../compiler/package_proof_lowering.truss.html">Self-hosted lowering checker</a> · <a href="../verification/NativeWord.lean.html">Bit-vector audit</a></p>
+<h2 id="provider-releases">Provider releases</h2>
+<p>The bootstrap's offline provider linker has separate caller and provider artifacts for ARM64 Darwin. It checks independently approved content pins, reconstructs the dependency graph and replays proofs against the approved source. The caller subject covers target, caller source and exact required contract snapshots. A conforming provider can change its private layout while the caller proof and required snapshots stay fixed. Caller format <code>TRUSCP</code> version 1 carries affine evidence. Version 2 adds the ordered checked model and lemma steps, including bounds, witnesses and recursive ranks. Version 3 also records typed model arguments. Replay reconstructs the appropriate step section and checks the affine obligations. <a href="../bootstrap/src/caller_derivation.rs.html">Caller step encoding</a> · <a href="../bootstrap/src/provider_artifact.rs.html">Artifact reader</a></p>
+<p>A release contains approved source snapshots, proofs, native bodies and relocations. The self-hosted caller object has checked trap stubs for the released bodies. The linker substitutes the pinned bodies and compares the exact final instructions and relocated branch targets. Each relocation identifies its instruction site and destination. Body keys bind provider and requirement coordinates, contract and operation names and specialization argument digests. Specialization keys bind type construction, layout and applicable nominal identities. The linker validates argument and result word widths and the reachable provider call graph. Register-only publications use call ABI revision 1. Stack arguments or indirect results require revision 2. <a href="../bootstrap/src/provider_artifact.rs.html">Artifact format and linker</a></p>
+<table>
+<thead>
+<tr>
+<th>Provider format</th>
+<th>Published evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRUSPR</code> 3 / 5</td>
+<td>Relocatable import-free bodies, with portable specialization keys in version 5.</td>
+</tr>
+<tr>
+<td><code>TRUSPR</code> 4 / 6</td>
+<td>Heap releases with the locked probe graph and image, with portable specialization keys recorded in version 6. Replay can recover keys for version 4.</td>
+</tr>
+</tbody>
+</table>
+<p><code>check-provider</code> also reads legacy exact linked bodies (version 1) and register-ABI relocations (version 2). Legacy import-free specializations can be relinked with builtin scalar arguments. Other specializations require portable keys or their recovery from an approved probe. A heap probe checks bounded executions with all mappings succeeding and each baseline mapping failing in turn. Every released body runs in at least one approved scenario. A closed consumer can receive independent whole-entry checks. Hosted links instead validate the pinned provider closure and exact admitted Darwin adapters under the calling convention, storage, and host premises. The remaining caller code and source-built dependencies rely on the supplied compiler.</p>
+<p><code>check-caller</code> checks source. <code>check-provider</code> and <code>check-linked-providers</code> check already-built images under their selected scope. With <code>link-providers</code> or <code>check-linked-providers</code>, <code>--function &lt;name&gt; --probe-package &lt;package&gt; --probe-image &lt;image&gt;</code> adds a bounded probe and compares the named function and its Truss callees to that probe. Select either <code>--stdout-control &lt;name&gt;</code> for named hosted control checks or <code>--stdout-return-frames &lt;name&gt;</code> to include return-frame checks for that scope. Frame checks depend on an aligned, nonwrapping stack, callee preservation where unchecked and the reported adapter premises. <a href="../13-reusing-proofs.html">Command sequence</a> · <a href="../reference-toolchain.html#provider-evidence-commands">Command arguments</a> · <a href="../bootstrap/src/native_stdout.rs.html">Hosted control checker</a> · <a href="../bootstrap/src/native_return_frame.rs.html">Return-frame checker</a></p>
+
+
+  </main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

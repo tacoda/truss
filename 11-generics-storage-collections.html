@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Generics, storage, and collections · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="11-generics-storage-and-collections">11. Generics, storage, and collections</h1>
+<p>Type parameters let one declaration work with several concrete types. The compiler specializes native code for each set of concrete type arguments. Those types determine layout and whether fields or elements can be copied or have to move. A published generic proof can cover the operation before specialization. <a href="13-reusing-proofs.html">Reusing proofs</a></p>
+<h2 id="parameterize-a-record-and-a-function">Parameterize a record and a function</h2>
+<p>Create a package and save the example below as <code>main.truss</code> in that directory.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&#39;package &quot;generic-pairs&quot; {}&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/package.truss&quot;</span></span></code></pre></div>
+<pre class="truss"><code>record Pair&lt;First, Second&gt; {
+    first: First,
+    second: Second,
+}
+
+function choose&lt;Value&gt;(preferred: Value, fallback: Value, use_preferred: Bool) -&gt; Value {
+    if use_preferred { preferred } else { fallback }
+}
+
+function main() -&gt; UInt8 {
+    let pair: Pair&lt;UInt16, Bool&gt; = Pair {
+        first: choose&lt;UInt16&gt;(400, 200, true),
+        second: true,
+    }
+    if pair.first == 400 and pair.second { 0 } else { 1 }
+}</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--offline</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run <span class="st">&quot;</span><span class="va">$work</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The annotation determines the concrete <code>Pair</code> type. <code>choose&lt;UInt16&gt;</code> explicitly supplies the type argument for the function call. This instantiation is for copyable integers. An instantiation that handles owned resources must satisfy the ownership and cleanup rules for those resources, including accounting for values on every branch.</p>
+<h2 id="require-an-integer-type">Require an integer type</h2>
+<p>A function can constrain an integer type parameter with <code>Integer</code> or <code>UnsignedInteger</code>. <code>Integer</code> accepts the signed and unsigned 8-, 16-, 32- and 64-bit types. <code>UnsignedInteger</code> accepts the unsigned types. A provider uses the same bounds as its contract, with its own choice of binder names.</p>
+<pre class="truss"><code>function same&lt;Value: Integer&gt;(first: Value, second: Value) -&gt; Bool {
+    first == second
+}</code></pre>
+<p><code>same&lt;Int32&gt;</code> and <code>same&lt;UInt16&gt;</code> both satisfy the bound. In the standard library, <code>ScalarKeys.equal</code> uses <code>Integer</code>, and <code>ScalarKeys.hash</code> uses <code>UnsignedInteger</code> so it can return the key as <code>UInt64</code>. Each provider's <code>package.proof</code> covers all the widths its contract admits. <a href="library/collections/scalar-keys/index.html">ScalarKeys contract</a></p>
+<h2 id="require-equality">Require equality</h2>
+<p><code>Equatable</code> admits integers, <code>Bool</code>, and enums whose variants carry no values. Use <code>==</code> and <code>!=</code> with values of the same type. Use an integer bound when the operation needs numeric ordering or arithmetic.</p>
+<pre class="truss"><code>function same_key&lt;Key: Equatable&gt;(first: Key, second: Key) -&gt; Bool {
+    first == second
+}</code></pre>
+<p><code>Map.find</code>, <code>Map.lookup</code>, and <code>Map.insert</code> require <code>Equatable</code> keys. Their value parameter remains generic. A slice of map entries requires copyable record elements. The proof checker uses that requirement to check lookup and insertion at the generic type level. <a href="library/collections/map/index.html">Map contract</a></p>
+<h2 id="allocate-for-a-length-known-at-runtime">Allocate for a length known at runtime</h2>
+<p>An array owns a fixed number of elements. Use <code>Storage&lt;Element&gt;</code> when you need capacity determined at runtime. Its <code>capacity</code> counts slots and its <code>len</code> counts initialized elements in the live prefix. A fresh <code>allocate&lt;Element&gt;(capacity)</code> returns empty storage or an <code>AllocationError</code>. Even if the underlying pages are zero-filled, slots become live when you initialize them with valid values.</p>
+<p>Append with <code>try_initialize_next</code> to recover the input value if the storage is full. For copyable elements, <code>initialize_next</code> returns a boolean. <code>pop_initialized</code> removes and returns the last element as <code>Some(value)</code> and returns <code>None</code> for empty storage. A slice borrowed from copyable storage covers its live prefix. End the borrow before moving or growing the storage.</p>
+<h2 id="grow-a-vector">Grow a vector</h2>
+<p>The <code>Vec</code> library contract adds allocation and growth over <code>Storage&lt;Element&gt;</code>. This package gets a vector of <code>UInt16</code>, grows it, and removes the last value. Create a new directory with <code>work=$(mktemp -d)</code> and save this as its <code>package.truss</code>.</p>
+<pre class="truss"><code>package &quot;vector-words&quot; {
+    requires Vec from &quot;truss/collections/vec&quot; version &quot;1.0.0&quot;
+    bind Vec to provider &quot;truss/collections/vec/inline&quot; version &quot;1.0.0&quot;
+}</code></pre>
+<p>Save the program as <code>main.truss</code> in the same directory.</p>
+<pre class="truss"><code>function matches_input(values: &amp;Slice&lt;UInt16&gt;) -&gt; Bool effects { read(values) } {
+    values.len == 2 and values[0] == 41 and values[1] == 87
+}
+
+function exercise() -&gt; Result&lt;UInt8, AllocationError&gt;
+    imports V = Vec
+    effects { host_io }
+{
+    let mutable values = try V.with_capacity&lt;UInt16&gt;(2)
+    if initialize_next(values, 41) == false or initialize_next(values, 87) == false {
+        release_storage(values)
+        return Success(1)
+    }
+
+    let mutable grown = match V.grow&lt;UInt16&gt;(values, 4) {
+        Success(next) =&gt; next,
+        Error(failure) =&gt; {
+            release_storage(failure.original)
+            return Error(failure.reason)
+        },
+    }
+    defer release_storage(grown)
+    if grown.capacity &lt; 4 or matches_input(&amp;grown) == false { return Success(2) }
+    match pop_initialized(grown) {
+        Some(value) =&gt; if value == 87 and grown.len == 1 { Success(0) } else { Success(3) },
+        None =&gt; Success(3),
+    }
+}
+
+function main() -&gt; UInt8 effects { host_io } {
+    match exercise() { Success(code) =&gt; code, Error(_) =&gt; 4 }
+}</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--offline</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run <span class="st">&quot;</span><span class="va">$work</span><span class="st">&quot;</span></span></code></pre></div>
+<p><code>V.grow</code> takes ownership of <code>values</code>. When the current capacity already meets the minimum, the only permitted result is success with the same allocation and capacity. If additional capacity is needed and allocation fails, the error arm returns the original storage allocation and the reason. The caller can release the storage or keep it and retry later. The deferred release in this example runs after the last pop. When storage holds resource owners, move them out and account for them before releasing the empty storage. <code>V.close_empty</code> requires <code>len == 0</code>. <a href="library/collections/vec/vec.truss.html">Vec contract</a> · <a href="compiler/front-end.html#typed-storage-and-ownership-facts">Typed storage</a></p>
+<p>To move a batch of initialized elements between storage owners, use <code>transfer_initialized</code>. It appends the source prefix in order and empties the source. The owners must be distinct and have the same element type. If the destination has too little spare capacity, both owners are preserved.</p>
+<h2 id="read-collection-guarantees">Read collection guarantees</h2>
+<p>The public <code>grow</code> contract includes <code>same_elements</code> in both postconditions. A function that attempts an optional reservation can return the storage from either branch and prove that its client gets the original elements in order.</p>
+<pre class="truss"><code>function grow_or_keep(values: Storage&lt;UInt16&gt;, minimum: UnsignedWord) -&gt; Storage&lt;UInt16&gt;
+    imports V = Vec
+    effects { host_io }
+    ensures same_elements(result, old(values))
+        and (if minimum &lt;= old(values.capacity) {
+            result.capacity == old(values.capacity) and same_allocation(result, old(values))
+        } else { true })
+{
+    match V.grow&lt;UInt16&gt;(values, minimum) {
+        Success(grown) =&gt; grown,
+        Error(failure) =&gt; failure.original,
+    }
+}</code></pre>
+<p>Add this function to the package and run <code>truss check "$work"</code>. The proof follows from the two public postconditions. The conditional clause lets a client rely on allocation identity when its reservation already fits.</p>
+<p>The standard library also includes <a href="library/collections/map/map.truss.html">Map</a> for supported scalar and payload-free keys and <a href="library/collections/sort/sort.truss.html">Sort</a> for unsigned and byte keys. Sort includes checked access bounds, termination, and exact byte-key prefix comparison. The full sorting order and permutation properties are exercised in tests. See the <a href="reference-library.html">standard library reference</a> for the available interfaces.</p>
+<hr />
+<p>← <a href="10-proving-a-contract.html">Proving a contract</a> · <a href="index.html">Contents</a> · <a href="12-testing.html">Testing Truss programs</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="10-proving-a-contract.html">← 10. Proving a contract</a><a class="next" href="12-testing.html">12. Testing Truss programs →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

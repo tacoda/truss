@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Errors and cleanup · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="6-errors-and-cleanup">6. Errors and cleanup</h1>
+<p>Represent an expected failure in the return type. The caller can then handle it, propagate it, or translate it into a different error. A function that owns resources has to account for them on each of those paths.</p>
+<h2 id="choose-an-outcome">Choose an outcome</h2>
+<p><code>Option&lt;Value&gt;</code> has a <code>Some(value)</code> branch and a <code>None</code> branch. It is enough when a missing value carries no further information. This helper returns the first byte when it exists.</p>
+<pre class="truss"><code>function first_present(input: &amp;Slice&lt;UInt8&gt;) -&gt; Option&lt;UInt8&gt;
+    effects { read(input) }
+{
+    if input.len == 0 { None } else { Some(input[0]) }
+}</code></pre>
+<p><code>Result&lt;Value, Failure&gt;</code> has a <code>Success(value)</code> branch and an <code>Error(failure)</code> branch. The error can name an outcome, carry a diagnostic, or transfer ownership. For example, the caller of a failed send on a bounded channel may need its original buffer back. <a href="16-concurrency.html">Channels</a></p>
+<p>Use a <code>match</code> to make a decision at the current call site. Use <code>try expression</code> inside a function returning <code>Result</code> to propagate a result with the same error type. It evaluates the expression once. On <code>Success</code>, the payload becomes the value of the expression. On <code>Error</code>, the error payload moves to the enclosing function's result and that function exits through its registered cleanups. To translate an error type, match and construct the appropriate variant explicitly.</p>
+<h2 id="register-cleanup">Register cleanup</h2>
+<p><code>defer close_file(file)</code> registers a cleanup for a named local owner. The cleanup takes that owner by value and returns <code>()</code>. The owner stays available to borrow until the scope exits. Registration reserves its final move, so another close, reassignment, or transfer of the owner fails checking.</p>
+<p>A block runs its deferred calls in reverse order of registration. Nested blocks finish their cleanups before outer blocks, and each loop iteration has its own registrations. Returning a value evaluates it first, then runs the cleanups. Normal block completion, explicit <code>return</code>, and an error propagated by <code>try</code> all follow these rules. A runtime trap stops execution without running the scope cleanups. Use a typed result when failure needs an ordinary recovery path.</p>
+<p>Postconditions observe the state after the deferred calls have run.</p>
+<h2 id="read-a-byte-from-a-file">Read a byte from a file</h2>
+<p>This program opens a file, borrows its handle for a read, and closes it on success or a read error. It distinguishes an empty file from one that could not be opened. Put this manifest in a fresh package directory as <code>package.truss</code>.</p>
+<pre class="truss"><code>package &quot;manual-file-byte&quot; {
+    requires Files from &quot;truss/io/files&quot; version &quot;1.0.0&quot;
+    bind Files to provider &quot;truss/io/files/local&quot; version &quot;1.0.0&quot;
+}</code></pre>
+<p>Save the program as <code>main.truss</code>. The Files provider expects path bytes ending in NUL, written here as <code>\0</code> inside the literals.</p>
+<pre class="truss"><code>enum ReadError {
+    OpenFailed(UInt32), Empty, Interrupted, ReadFailed(UInt32), InvalidCount,
+}
+
+function open_file(path: &amp;Slice&lt;UInt8&gt;) -&gt; Result&lt;F.File, ReadError&gt;
+    imports F = Files
+    effects { host_io, read(path) }
+{
+    let file = F.open_read(path)
+    let code = F.open_error(&amp;file)
+    if code != 0 {
+        F.close(file);
+        return Error(OpenFailed(code))
+    }
+    Success(file)
+}
+
+function close_file(file: F.File) -&gt; ()
+    imports F = Files
+    effects { host_io }
+{
+    F.close(file);
+}
+
+function read_first(file: &amp;F.File) -&gt; Result&lt;UInt8, ReadError&gt;
+    imports F = Files
+    effects { host_io, read(file) }
+{
+    let mutable buffer: [UInt8; 1] = [0]
+    match F.read(file, &amp;mutable buffer) {
+        Progress(count) =&gt; if count == 1 { Success(buffer[0]) } else { Error(InvalidCount) },
+        EndOfInput =&gt; Error(Empty),
+        Interrupted =&gt; Error(Interrupted),
+        Failed(code) =&gt; Error(ReadFailed(code)),
+    }
+}
+
+function inspect(path: &amp;Slice&lt;UInt8&gt;) -&gt; Result&lt;UInt8, ReadError&gt;
+    imports F = Files
+    effects { host_io, read(path) }
+{
+    let file = try open_file(path)
+    defer close_file(file)
+    let byte = try read_first(&amp;file)
+    Success(byte)
+}
+
+function main() -&gt; UInt8 effects { host_io } {
+    match inspect(&amp;&quot;sample.bin\0&quot;) {
+        Success(byte) =&gt; if byte != &#39;A&#39; { return 1 },
+        Error(_) =&gt; { return 2 },
+    };
+    match inspect(&amp;&quot;empty.bin\0&quot;) {
+        Success(_) =&gt; 3,
+        Error(error) =&gt; match error {
+            Empty =&gt; 0,
+            OpenFailed(_) =&gt; 4,
+            Interrupted =&gt; 5,
+            ReadFailed(_) =&gt; 6,
+            InvalidCount =&gt; 7,
+        },
+    }
+}</code></pre>
+<p>From the package directory, create the lockfile and inputs, then run the program.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--offline</span> .</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> A <span class="op">&gt;</span> sample.bin</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">:</span> <span class="op">&gt;</span> empty.bin</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run .</span></code></pre></div>
+<p>The program exits with status zero when both cases behave as expected. If opening fails, <code>open_file</code> consumes the returned handle and passes the error back before <code>inspect</code> registers its cleanup. On the empty file, <code>Files.read</code> reports <code>EndOfInput</code>. <code>read_first</code> translates that outcome into <code>Empty</code>, and <code>inspect</code> runs <code>close_file</code> while returning the error. The wrapper deliberately discards the close status. For an operation whose result depends on a successful close, call <code>Files.close</code> explicitly and handle its returned status.</p>
+<p>Try removing the <code>defer</code> line in <code>inspect</code> and running <code>truss check .</code>. The handle is still borrowed for the read, but the function has lost its cleanup. The checker requires ownership to be accounted for on both the successful return and the error return.</p>
+<p>A <code>try</code> inside an argument list can also exit after earlier arguments have already moved. For instance, in <code>commit(owner, try prepare())</code>, the call cannot receive <code>owner</code> if preparation fails. The checker rejects the abandoned owner. Perform fallible preparation before acquiring or moving the resource, or keep it in a named local with an appropriate cleanup while the fallible operation borrows it.</p>
+<p>The same ownership rule applies to an explicit <code>return</code> and to fields already evaluated in a constructor.</p>
+<p><a href="library/io/files/files.truss.html">Files API</a></p>
+<hr />
+<p>← <a href="05-ownership-and-borrowing.html">Ownership, borrowing, and slices</a> · <a href="index.html">Contents</a> · <a href="07-packages-and-providers.html">Packages, imports, and providers</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="05-ownership-and-borrowing.html">← 5. Ownership, borrowing, and slices</a><a class="next" href="07-packages-and-providers.html">7. Packages, imports, and providers →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

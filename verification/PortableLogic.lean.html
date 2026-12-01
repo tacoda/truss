@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortableLogic.lean · verification/PortableLogic.lean · Truss</title>
+<link rel="stylesheet" href="../assets/highlight.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../about.html">About</a>
+    <a href="../examples/index.html">Examples</a>
+    <a href="../library/index.html">Standard library</a>
+    <a href="../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../about.html" data-page="about.html">About Truss</a></li><li><a href="../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<div class="src-head">
+  <div class="breadcrumb">verification / PortableLogic.lean</div>
+  <a class="gh-link" href="https://github.com/finiteloop/truss/blob/main/verification/PortableLogic.lean">View on GitHub ↗</a>
+</div>
+<h1 class="src-title">PortableLogic.lean</h1>
+<div class="sourceCode" id="cb1"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">CompositionalLogic</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>namespace <span class="dt">Truss.Compositional.Portable</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">Wire</span> integer parameters represent natural values<span class="op">.</span> <span class="dt">Witness</span> bounds use</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    integer comparisons<span class="op">.</span> <span class="dt">Comparisons</span> <span class="kw">of</span> <span class="fu">sequence</span> cells use unsigned order<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>def <span class="dt">NaturalParameters</span> (env <span class="op">:</span> <span class="dt">Env</span> scope) <span class="op">:</span> <span class="dt">Prop</span> <span class="op">:=</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  ∀ parameter <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer, (<span class="dv">0</span> <span class="op">:</span> <span class="dt">Int</span>) ≤ parameter<span class="op">.</span>get env</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">The</span> approved entry table supplies the available views <span class="kw">of</span> each parameter<span class="op">.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Source</span> projection supplies the magnitude for the natural view <span class="kw">of</span> an</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    unsigned value<span class="op">.</span> <span class="dt">Only</span> <span class="dt">UInt8</span> <span class="fu">and</span> <span class="dt">UInt64</span> also have the exact element views</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    used by <span class="fu">reads</span><span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>inductive <span class="dt">EntryParameter</span> (scope <span class="op">:</span> <span class="dt">List</span> <span class="dt">ProofType</span>) <span class="kw">where</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="op">/--</span> <span class="dt">The</span> natural<span class="op">-</span>only view <span class="kw">of</span> <span class="dt">Natural</span>, <span class="dt">UInt16</span>, <span class="fu">or</span> <span class="dt">UInt32</span><span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> natural (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> byte (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) (value <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">8</span>))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> word (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) (value <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">64</span>))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="fu">sequence</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>abbrev <span class="dt">ParameterTerm</span> (scope <span class="op">:</span> <span class="dt">List</span> <span class="dt">ProofType</span>) <span class="op">:=</span> Σ <span class="kw">type</span> <span class="op">:</span> <span class="dt">ProofType</span>, <span class="dt">Term</span> scope <span class="kw">type</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>def EntryParameter.decode <span class="op">:</span> <span class="dt">EntryParameter</span> scope → <span class="dt">Nat</span> → <span class="dt">Option</span> (<span class="dt">ParameterTerm</span> scope)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>natural magnitude, <span class="dv">1</span> <span class="op">|</span> <span class="op">.</span>byte magnitude _, <span class="dv">1</span> <span class="op">|</span> <span class="op">.</span>word magnitude _, <span class="dv">1</span> <span class="ot">=&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      some ⟨<span class="op">.</span>integer, <span class="op">.</span>var magnitude⟩</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>byte _ value, <span class="dv">6</span> <span class="ot">=&gt;</span> some ⟨<span class="op">.</span>word <span class="dv">8</span>, <span class="op">.</span>var value⟩</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>word _ value, <span class="dv">6</span> <span class="ot">=&gt;</span> some ⟨<span class="op">.</span>word <span class="dv">64</span>, <span class="op">.</span>var value⟩</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> _, _ <span class="ot">=&gt;</span> none</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">The</span> parameter cases <span class="kw">of</span> the term decoder, over an independently supplied</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    entry table<span class="op">.</span> <span class="dt">The</span> tag is part <span class="kw">of</span> the judgment, while <span class="dt">TRLGC</span> supplies replay</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    steps for that judgment<span class="op">.</span> <span class="dt">Other</span> term rows <span class="fu">and</span> the byte parser are outside</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    this projection<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>def decodeParameter (parameters <span class="op">:</span> <span class="dt">List</span> (<span class="dt">EntryParameter</span> scope))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    (tag slot reserved₁ reserved₂ <span class="op">:</span> <span class="dt">Nat</span>) <span class="op">:</span> <span class="dt">Option</span> (<span class="dt">ParameterTerm</span> scope) <span class="op">:=</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> reserved₁ <span class="op">!=</span> <span class="dv">0</span> <span class="op">||</span> reserved₂ <span class="op">!=</span> <span class="dv">0</span> <span class="kw">then</span> none</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="kw">else</span> parameters[slot]<span class="op">?.</span>bind fun parameter <span class="ot">=&gt;</span> parameter<span class="op">.</span>decode tag</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>theorem element_parameter_leaf {parameters <span class="op">:</span> <span class="dt">List</span> (<span class="dt">EntryParameter</span> scope)}</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    {term <span class="op">:</span> <span class="dt">ParameterTerm</span> scope} (accepted <span class="op">:</span> decodeParameter parameters <span class="dv">6</span> slot b c <span class="ot">=</span> some term) <span class="op">:</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    (∃ byte <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">8</span>), term <span class="ot">=</span> ⟨<span class="op">.</span>word <span class="dv">8</span>, <span class="op">.</span>var byte⟩) ∨</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      (∃ word <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">64</span>), term <span class="ot">=</span> ⟨<span class="op">.</span>word <span class="dv">64</span>, <span class="op">.</span>var word⟩) <span class="op">:=</span> by</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  cases selected <span class="op">:</span> parameters[slot]<span class="op">?</span> with</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> none <span class="ot">=&gt;</span> simp [decodeParameter, selected] at accepted</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> some parameter <span class="ot">=&gt;</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    by_cases reserved <span class="op">:</span> (b <span class="op">!=</span> <span class="dv">0</span> <span class="op">||</span> c <span class="op">!=</span> <span class="dv">0</span>) <span class="ot">=</span> true</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    · simp [decodeParameter, reserved] at accepted</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    · cases parameter <span class="op">&lt;</span>;<span class="op">&gt;</span> simp [decodeParameter, reserved, selected, EntryParameter.decode] at accepted</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>      · subst term; exact Or.inl ⟨_, rfl⟩</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>      · subst term; exact Or.inr ⟨_, rfl⟩</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">Term</span> tag <span class="dv">6</span> <span class="fu">reads</span> an entry variable<span class="op">.</span> <span class="dt">A</span> quantifier extends the environment</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    without changing the value <span class="kw">of</span> this leaf<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>theorem entry_variable_under_binder (parameter <span class="op">:</span> <span class="dt">Var</span> scope <span class="kw">type</span>) (env <span class="op">:</span> <span class="dt">Env</span> scope) (<span class="fu">index</span> <span class="op">:</span> <span class="dt">Int</span>) <span class="op">:</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    (Term.var (Var.there (σ <span class="op">:=</span> <span class="op">.</span>integer) parameter))<span class="op">.</span>eval (Env.push (τ <span class="op">:=</span> <span class="op">.</span>integer) <span class="fu">index</span> env) <span class="ot">=</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      some (parameter<span class="op">.</span>get env) <span class="op">:=</span> rfl</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>theorem substitute_keeps_entry_variable (parameter <span class="op">:</span> <span class="dt">Var</span> scope <span class="kw">type</span>) (witness <span class="op">:</span> <span class="dt">Term</span> scope <span class="op">.</span>integer) <span class="op">:</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    (Term.var (Var.there (σ <span class="op">:=</span> <span class="op">.</span>integer) parameter))<span class="op">.</span>substitute (Substitution.top witness) <span class="ot">=</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span>var parameter <span class="op">:=</span> rfl</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>theorem unsigned_order_of_reads {width <span class="op">:</span> <span class="dt">Nat</span>} {env <span class="op">:</span> <span class="dt">Env</span> scope}</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    {first second <span class="op">:</span> <span class="dt">Term</span> scope (<span class="op">.</span><span class="fu">sequence</span> (<span class="op">.</span>word width))} {atFirst atSecond <span class="op">:</span> <span class="dt">Term</span> scope <span class="op">.</span>integer}</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    {a b <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> width)} (readFirst <span class="op">:</span> (Term.read first atFirst)<span class="op">.</span>eval env <span class="ot">=</span> some a)</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    (readSecond <span class="op">:</span> (Term.read second atSecond)<span class="op">.</span>eval env <span class="ot">=</span> some b) <span class="op">:</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    (Formula.lessWord (<span class="op">.</span><span class="fu">read</span> first atFirst) (<span class="op">.</span><span class="fu">read</span> second atSecond))<span class="op">.</span><span class="dt">Holds</span> env ↔ a<span class="op">.</span>val <span class="op">&lt;</span> b<span class="op">.</span>val <span class="op">:=</span> by</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  simp [<span class="dt">Formula.Holds</span>, readFirst, readSecond]</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> (Formula.lessWord (scope <span class="op">:=</span> [])</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">1</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">8</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>))</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">255</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">8</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>)))<span class="op">.</span><span class="dt">Holds</span> () <span class="op">:=</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>  (unsigned_order_of_reads (a <span class="op">:=</span> <span class="dv">1</span>) (b <span class="op">:=</span> <span class="dv">255</span>) rfl rfl)<span class="op">.</span>mpr (by decide)</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> ¬ (Formula.lessWord (scope <span class="op">:=</span> [])</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">18446744073709551615</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">64</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>))</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">1</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">64</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>)))<span class="op">.</span><span class="dt">Holds</span> () <span class="op">:=</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>  fun ordered <span class="ot">=&gt;</span> (by decide <span class="op">:</span> ¬ (<span class="dv">18446744073709551615</span> <span class="op">:</span> <span class="dt">Nat</span>) <span class="op">&lt;</span> <span class="dv">1</span>)</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    ((unsigned_order_of_reads (a <span class="op">:=</span> <span class="dv">18446744073709551615</span>) (b <span class="op">:=</span> <span class="dv">1</span>) rfl rfl)<span class="op">.</span>mp ordered)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> ¬ (Formula.lessWord</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>empty <span class="op">:</span> <span class="dt">Term</span> [] (<span class="op">.</span><span class="fu">sequence</span> (<span class="op">.</span>word <span class="dv">8</span>))) (<span class="op">.</span>integer <span class="dv">0</span>))</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">1</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">8</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>)))<span class="op">.</span><span class="dt">Holds</span> () <span class="op">:=</span> by</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  rintro ⟨_, _, invalid, _, _⟩</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>  contradiction</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>inductive <span class="dt">NaturalWitness</span> {scope <span class="op">:</span> <span class="dt">List</span> <span class="dt">ProofType</span>} <span class="op">:</span> <span class="dt">Term</span> scope <span class="op">.</span>integer → <span class="dt">Type</span> <span class="kw">where</span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> parameter (slot <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) <span class="op">:</span> <span class="dt">NaturalWitness</span> (<span class="op">.</span>var slot)</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> literal (n <span class="op">:</span> <span class="dt">Nat</span>) <span class="op">:</span> <span class="dt">NaturalWitness</span> (<span class="op">.</span>integer (<span class="dt">Int</span><span class="op">.</span>ofNat n))</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="fu">length</span> (<span class="fu">sequence</span> <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span><span class="fu">sequence</span> element)) <span class="op">:</span> <span class="dt">NaturalWitness</span> (<span class="op">.</span><span class="fu">length</span> (<span class="op">.</span>var <span class="fu">sequence</span>))</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">A</span> natural witness needs an integer term<span class="op">.</span> <span class="dt">An</span> exact element parameter</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>    cannot occupy that premise, <span class="fu">even</span> when it has a natural entry view<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>theorem element_parameter_not_witness {parameters <span class="op">:</span> <span class="dt">List</span> (<span class="dt">EntryParameter</span> scope)}</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>    {term <span class="op">:</span> <span class="dt">ParameterTerm</span> scope} (accepted <span class="op">:</span> decodeParameter parameters <span class="dv">6</span> slot b c <span class="ot">=</span> some term) <span class="op">:</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>    term<span class="op">.</span><span class="dv">1</span> ≠ <span class="op">.</span>integer <span class="op">:=</span> by</span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>  rcases element_parameter_leaf accepted with ⟨_, rfl⟩ <span class="op">|</span> ⟨_, rfl⟩ <span class="op">&lt;</span>;<span class="op">&gt;</span> simp</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>example (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) (byte <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">8</span>)) <span class="op">:</span></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>    decodeParameter [<span class="op">.</span>byte magnitude byte] <span class="dv">1</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> some ⟨<span class="op">.</span>integer, <span class="op">.</span>var magnitude⟩ ∧</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> some ⟨<span class="op">.</span>word <span class="dv">8</span>, <span class="op">.</span>var byte⟩ <span class="op">:=</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>  ⟨rfl, rfl⟩</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>example (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) (word <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">64</span>)) <span class="op">:</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>    decodeParameter [<span class="op">.</span>word magnitude word] <span class="dv">1</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> some ⟨<span class="op">.</span>integer, <span class="op">.</span>var magnitude⟩ ∧</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>word magnitude word] <span class="dv">6</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> some ⟨<span class="op">.</span>word <span class="dv">64</span>, <span class="op">.</span>var word⟩ <span class="op">:=</span></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>  ⟨rfl, rfl⟩</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>example (magnitude <span class="op">:</span> <span class="dt">Var</span> scope <span class="op">.</span>integer) (byte <span class="op">:</span> <span class="dt">Var</span> scope (<span class="op">.</span>word <span class="dv">8</span>)) <span class="op">:</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>    decodeParameter [<span class="op">.</span>natural magnitude, <span class="op">.</span><span class="fu">sequence</span>, <span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> none ∧</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>natural magnitude, <span class="op">.</span><span class="fu">sequence</span>, <span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">1</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> none ∧</span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>natural magnitude, <span class="op">.</span><span class="fu">sequence</span>, <span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">3</span> <span class="dv">0</span> <span class="dv">0</span> <span class="ot">=</span> none ∧</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">0</span> <span class="dv">1</span> <span class="dv">0</span> <span class="ot">=</span> none ∧</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>      decodeParameter [<span class="op">.</span>byte magnitude byte] <span class="dv">6</span> <span class="dv">0</span> <span class="dv">0</span> <span class="dv">1</span> <span class="ot">=</span> none <span class="op">:=</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>  ⟨rfl, rfl, rfl, rfl, rfl⟩</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> (Formula.lessWord (scope <span class="op">:=</span> [<span class="op">.</span>word <span class="dv">8</span>])</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">1</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">8</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>)) (<span class="op">.</span>var <span class="op">.</span>here))<span class="op">.</span><span class="dt">Holds</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>      ((<span class="dv">255</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">8</span>)), ()) <span class="op">:=</span> by</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>  exact ⟨_, _, rfl, rfl, by decide⟩</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>example <span class="op">:</span> ¬ (Formula.lessWord (scope <span class="op">:=</span> [<span class="op">.</span>word <span class="dv">64</span>]) (<span class="op">.</span>var <span class="op">.</span>here)</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>      (<span class="op">.</span><span class="fu">read</span> (<span class="op">.</span>singleton (<span class="op">.</span>word (<span class="dv">1</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">64</span>)))) (<span class="op">.</span>integer <span class="dv">0</span>)))<span class="op">.</span><span class="dt">Holds</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>      ((<span class="dv">18446744073709551615</span> <span class="op">:</span> <span class="dt">Fin</span> (<span class="dv">2</span> <span class="op">^</span> <span class="dv">64</span>)), ()) <span class="op">:=</span> by</span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>  rintro ⟨_, _, readParameter, readCell, ordered⟩</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>  cases readParameter</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>  cases readCell</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>  exact (by decide <span class="op">:</span> ¬ (<span class="dv">18446744073709551615</span> <span class="op">:</span> <span class="dt">Nat</span>) <span class="op">&lt;</span> <span class="dv">1</span>) ordered</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>theorem NaturalWitness.nonnegative {witness <span class="op">:</span> <span class="dt">Term</span> scope <span class="op">.</span>integer}</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>    (accepted <span class="op">:</span> <span class="dt">NaturalWitness</span> witness) (parameters <span class="op">:</span> <span class="dt">NaturalParameters</span> env)</span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>    (value <span class="op">:</span> witness<span class="op">.</span>eval env <span class="ot">=</span> some integer) <span class="op">:</span> (<span class="dv">0</span> <span class="op">:</span> <span class="dt">Int</span>) ≤ integer <span class="op">:=</span> by</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>  cases accepted with</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> parameter slot <span class="ot">=&gt;</span></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>    change some (slot<span class="op">.</span>get env) <span class="ot">=</span> some integer at value</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a>    exact Option.some<span class="op">.</span>inj value ▸ parameters slot</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> literal natural <span class="ot">=&gt;</span></span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a>    change some (<span class="dt">Int</span><span class="op">.</span>ofNat natural) <span class="ot">=</span> some integer at value</span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>    exact Option.some<span class="op">.</span>inj value ▸ <span class="dt">Int</span><span class="op">.</span>natCast_nonneg natural</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="fu">length</span> <span class="fu">sequence</span> <span class="ot">=&gt;</span></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>    change some (<span class="dt">Int</span><span class="op">.</span>ofNat (<span class="fu">sequence</span><span class="op">.</span>get env)<span class="op">.</span><span class="fu">length</span>) <span class="ot">=</span> some integer at value</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a>    exact Option.some<span class="op">.</span>inj value ▸ <span class="dt">Int</span><span class="op">.</span>natCast_nonneg _</span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a>inductive <span class="dt">Order</span> <span class="op">:</span> <span class="dt">ProofType</span> → <span class="dt">Type</span> <span class="kw">where</span></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> integer <span class="op">:</span> <span class="dt">Order</span> <span class="op">.</span>integer</span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> word (width <span class="op">:</span> <span class="dt">Nat</span>) <span class="op">:</span> <span class="dt">Order</span> (<span class="op">.</span>word width)</span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>def Order.compare (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) (strict <span class="op">:</span> <span class="dt">Bool</span>) (a b <span class="op">:</span> <span class="dt">Term</span> scope <span class="kw">type</span>) <span class="op">:</span> <span class="dt">Formula</span> scope <span class="op">:=</span></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>  match order with</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>integer <span class="ot">=&gt;</span> <span class="kw">if</span> strict <span class="kw">then</span> <span class="op">.</span>less a b <span class="kw">else</span> <span class="op">.</span>lessEqual a b</span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>word _ <span class="ot">=&gt;</span> <span class="kw">if</span> strict <span class="kw">then</span> <span class="op">.</span>lessWord a b <span class="kw">else</span> <span class="op">.</span>lessEqualWord a b</span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a>def Order.magnitude (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) (value <span class="op">:</span> <span class="kw">type</span><span class="op">.</span><span class="dt">Value</span>) <span class="op">:</span> <span class="dt">Int</span> <span class="op">:=</span></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a>  match order with</span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>integer <span class="ot">=&gt;</span> value</span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="op">.</span>word _ <span class="ot">=&gt;</span> <span class="dt">Int</span><span class="op">.</span>ofNat value<span class="op">.</span>val</span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a>def ordered (strict <span class="op">:</span> <span class="dt">Bool</span>) (left right <span class="op">:</span> <span class="dt">Int</span>) <span class="op">:</span> <span class="dt">Prop</span> <span class="op">:=</span></span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> strict <span class="kw">then</span> left <span class="op">&lt;</span> right <span class="kw">else</span> left ≤ right</span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a>theorem ordered_trans {first second <span class="op">:</span> <span class="dt">Bool</span>} {a b c <span class="op">:</span> <span class="dt">Int</span>}</span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a>    (ab <span class="op">:</span> ordered first a b) (bc <span class="op">:</span> ordered second b c) <span class="op">:</span> ordered (first <span class="op">||</span> second) a c <span class="op">:=</span> by</span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a>  cases first <span class="op">&lt;</span>;<span class="op">&gt;</span> cases second <span class="op">&lt;</span>;<span class="op">&gt;</span> simp [ordered] at <span class="op">*</span> <span class="op">&lt;</span>;<span class="op">&gt;</span> omega</span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>theorem Order.holds {a b <span class="op">:</span> <span class="dt">Term</span> scope <span class="kw">type</span>} (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) {strict <span class="op">:</span> <span class="dt">Bool</span>} <span class="op">:</span></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a>    (order<span class="op">.</span><span class="fu">compare</span> strict a b)<span class="op">.</span><span class="dt">Holds</span> env ↔ ∃ x y, a<span class="op">.</span>eval env <span class="ot">=</span> some x ∧ b<span class="op">.</span>eval env <span class="ot">=</span> some y ∧</span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a>      ordered strict (order<span class="op">.</span>magnitude x) (order<span class="op">.</span>magnitude y) <span class="op">:=</span> by</span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a>  cases order with</span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> integer <span class="ot">=&gt;</span> cases strict <span class="op">&lt;</span>;<span class="op">&gt;</span> rfl</span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> word width <span class="ot">=&gt;</span> cases strict <span class="op">&lt;</span>;<span class="op">&gt;</span></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a>    simp [Order.compare, Order.magnitude, <span class="dt">Formula.Holds</span>, ordered, <span class="dt">Int</span><span class="op">.</span>ofNat_lt, <span class="dt">Int</span><span class="op">.</span>ofNat_le]</span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">A</span> decoded row refers to premises <span class="kw">of</span> the independently approved judgment</span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a>    <span class="fu">or</span> to earlier replay results<span class="op">.</span> <span class="dt">The</span> premises, witnesses, <span class="fu">and</span> conclusion</span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a>    have already passed typing <span class="fu">and</span> scope checks when constructing a row<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a>inductive <span class="dt">Step</span> (approved earlier <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope)) <span class="op">:</span> <span class="dt">Formula</span> scope → <span class="dt">Type</span> <span class="kw">where</span></span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> assume <span class="op">:</span> claim ∈ approved → <span class="dt">Step</span> approved earlier claim</span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> left <span class="op">:</span> Formula.and left right ∈ earlier → <span class="dt">Step</span> approved earlier left</span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> right <span class="op">:</span> Formula.and left right ∈ earlier → <span class="dt">Step</span> approved earlier right</span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> conjoin <span class="op">:</span> left ∈ earlier → right ∈ earlier → <span class="dt">Step</span> approved earlier (<span class="op">.</span><span class="fu">and</span> left right)</span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> specialize <span class="op">:</span> Formula.all upper body ∈ earlier →</span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a>      <span class="dt">NaturalWitness</span> witness →</span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a>      Formula.less witness upper ∈ earlier →</span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a>      <span class="dt">Step</span> approved earlier (instantiate body witness)</span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> witness <span class="op">:</span> <span class="dt">NaturalWitness</span> term →</span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a>      Formula.and (<span class="op">.</span>less term upper) (instantiate body term) ∈ earlier →</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a>      <span class="dt">Step</span> approved earlier (<span class="op">.</span><span class="fu">any</span> upper body)</span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> reverseEquality <span class="op">:</span> Formula.equals a b ∈ earlier → <span class="dt">Step</span> approved earlier (<span class="op">.</span>equals b a)</span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> equalityChain <span class="op">:</span> Formula.equals a b ∈ earlier → Formula.equals b c ∈ earlier →</span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a>      <span class="dt">Step</span> approved earlier (<span class="op">.</span>equals a c)</span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> orderChain (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) <span class="op">:</span> order<span class="op">.</span><span class="fu">compare</span> first a b ∈ earlier →</span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a>      order<span class="op">.</span><span class="fu">compare</span> second b c ∈ earlier → <span class="dt">Step</span> approved earlier (order<span class="op">.</span><span class="fu">compare</span> (first <span class="op">||</span> second) a c)</span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> equalThenOrder (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) <span class="op">:</span> Formula.equals a b ∈ earlier →</span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a>      order<span class="op">.</span><span class="fu">compare</span> strict b c ∈ earlier → <span class="dt">Step</span> approved earlier (order<span class="op">.</span><span class="fu">compare</span> strict a c)</span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> orderThenEqual (order <span class="op">:</span> <span class="dt">Order</span> <span class="kw">type</span>) <span class="op">:</span> order<span class="op">.</span><span class="fu">compare</span> strict a b ∈ earlier →</span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a>      Formula.equals b c ∈ earlier → <span class="dt">Step</span> approved earlier (order<span class="op">.</span><span class="fu">compare</span> strict a c)</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a>theorem Step.sound {approved earlier <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope)} {result <span class="op">:</span> <span class="dt">Formula</span> scope}</span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a>    (step <span class="op">:</span> <span class="dt">Step</span> approved earlier result) (natural <span class="op">:</span> <span class="dt">NaturalParameters</span> env)</span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a>    (assumptions <span class="op">:</span> <span class="dt">HypothesesHold</span> env approved) (known <span class="op">:</span> <span class="dt">HypothesesHold</span> env earlier) <span class="op">:</span></span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a>    result<span class="op">.</span><span class="dt">Holds</span> env <span class="op">:=</span> by</span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a>  cases step with</span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> assume member <span class="ot">=&gt;</span> exact assumptions _ member</span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> left member <span class="ot">=&gt;</span> exact (known _ member)<span class="op">.</span><span class="dv">1</span></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> right member <span class="ot">=&gt;</span> exact (known _ member)<span class="op">.</span><span class="dv">2</span></span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> conjoin left right <span class="ot">=&gt;</span> exact ⟨known _ left, known _ right⟩</span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> specialize universal witness bound <span class="ot">=&gt;</span></span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a>    obtain ⟨maximum, extent, each⟩ <span class="op">:=</span> known _ universal</span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a>    obtain ⟨atIndex, upper, evaluates, upperEval, fits⟩ <span class="op">:=</span> known _ bound</span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a>    have same <span class="op">:=</span> Option.some<span class="op">.</span>inj (upperEval<span class="op">.</span>symm<span class="op">.</span>trans extent)</span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a>    have result <span class="op">:=</span> each atIndex (witness<span class="op">.</span>nonnegative natural evaluates) (same ▸ fits)</span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a>    exact (holds_instantiate _ evaluates)<span class="op">.</span>mpr result</span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> witness accepted member <span class="ot">=&gt;</span></span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a>    obtain ⟨bound, body⟩ <span class="op">:=</span> known _ member</span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a>    obtain ⟨index, upper, evaluates, upperEval, fits⟩ <span class="op">:=</span> bound</span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a>    exact ⟨upper, upperEval, <span class="fu">index</span>, accepted<span class="op">.</span>nonnegative natural evaluates, fits,</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a>      (holds_instantiate _ evaluates)<span class="op">.</span>mp body⟩</span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> reverseEquality member <span class="ot">=&gt;</span></span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a>    obtain ⟨value, a, b⟩ <span class="op">:=</span> known _ member</span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a>    exact ⟨value, b, a⟩</span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> equalityChain first second <span class="ot">=&gt;</span></span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a>    obtain ⟨x, a, b⟩ <span class="op">:=</span> known _ first</span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a>    obtain ⟨y, middle, c⟩ <span class="op">:=</span> known _ second</span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a>    exact ⟨x, a, (Option.some<span class="op">.</span>inj (middle<span class="op">.</span>symm<span class="op">.</span>trans b)) ▸ c⟩</span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> orderChain order first second <span class="ot">=&gt;</span></span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a>    obtain ⟨x, y, a, b, xy⟩ <span class="op">:=</span> order<span class="op">.</span>holds<span class="op">.</span>mp (known _ first)</span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a>    obtain ⟨z, w, middle, c, zw⟩ <span class="op">:=</span> order<span class="op">.</span>holds<span class="op">.</span>mp (known _ second)</span>
+<span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a>    have same <span class="op">:=</span> Option.some<span class="op">.</span>inj (middle<span class="op">.</span>symm<span class="op">.</span>trans b)</span>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a>    exact order<span class="op">.</span>holds<span class="op">.</span>mpr ⟨x, w, a, c, ordered_trans xy (same ▸ zw)⟩</span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> equalThenOrder order first second <span class="ot">=&gt;</span></span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a>    obtain ⟨x, a, b⟩ <span class="op">:=</span> known _ first</span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a>    obtain ⟨y, z, middle, c, yz⟩ <span class="op">:=</span> order<span class="op">.</span>holds<span class="op">.</span>mp (known _ second)</span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a>    exact order<span class="op">.</span>holds<span class="op">.</span>mpr ⟨x, z, a, c, (Option.some<span class="op">.</span>inj (middle<span class="op">.</span>symm<span class="op">.</span>trans b)) ▸ yz⟩</span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> orderThenEqual order first second <span class="ot">=&gt;</span></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a>    obtain ⟨x, y, a, b, xy⟩ <span class="op">:=</span> order<span class="op">.</span>holds<span class="op">.</span>mp (known _ first)</span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>    obtain ⟨z, middle, c⟩ <span class="op">:=</span> known _ second</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a>    exact order<span class="op">.</span>holds<span class="op">.</span>mpr ⟨x, y, a, (Option.some<span class="op">.</span>inj (middle<span class="op">.</span>symm<span class="op">.</span>trans b)) ▸ c, xy⟩</span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a>inductive <span class="dt">Replay</span> (approved <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope)) <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope) → <span class="dt">Type</span> <span class="kw">where</span></span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> empty <span class="op">:</span> <span class="dt">Replay</span> approved []</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> push <span class="op">:</span> <span class="dt">Replay</span> approved earlier → <span class="dt">Step</span> approved earlier result → <span class="dt">Replay</span> approved (<span class="ot">result ::</span> earlier)</span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a>theorem Replay.sound {approved earlier <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope)}</span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a>    (replay <span class="op">:</span> <span class="dt">Replay</span> approved earlier) (natural <span class="op">:</span> <span class="dt">NaturalParameters</span> env)</span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a>    (assumptions <span class="op">:</span> <span class="dt">HypothesesHold</span> env approved) <span class="op">:</span> <span class="dt">HypothesesHold</span> env earlier <span class="op">:=</span> by</span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a>  induction replay with</span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> empty <span class="ot">=&gt;</span> simp [<span class="dt">HypothesesHold</span>]</span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> push _ step known <span class="ot">=&gt;</span> exact known<span class="op">.</span>extend (step<span class="op">.</span>sound natural assumptions known)</span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a><span class="op">/--</span> <span class="dt">The</span> final replayed claim must be the approved conclusion<span class="op">.</span> <span class="dt">The</span> theorem</span>
+<span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a>    reasons from well<span class="op">-</span>typed decoded rows<span class="op">.</span> <span class="dt">Relating</span> an actual decoder <span class="fu">and</span> source</span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a>    projection to these rows remains an implementation correspondence task<span class="op">.</span> <span class="op">-/</span></span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a>theorem approved_result {approved earlier <span class="op">:</span> <span class="dt">List</span> (<span class="dt">Formula</span> scope)} {goal <span class="op">:</span> <span class="dt">Formula</span> scope}</span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a>    (replay <span class="op">:</span> <span class="dt">Replay</span> approved (<span class="ot">goal ::</span> earlier)) (natural <span class="op">:</span> <span class="dt">NaturalParameters</span> env)</span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a>    (assumptions <span class="op">:</span> <span class="dt">HypothesesHold</span> env approved) <span class="op">:</span> goal<span class="op">.</span><span class="dt">Holds</span> env <span class="op">:=</span></span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a>  replay<span class="op">.</span>sound natural assumptions goal List.mem_cons_self</span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a>end <span class="dt">Truss.Compositional.Portable</span></span></code></pre></div>
+
+
+
+  </main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQLite tool on Linux · Truss</title>
+<link rel="stylesheet" href="../../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../../about.html">About</a>
+    <a href="../../../../examples/index.html">Examples</a>
+    <a href="../../../../library/index.html">Standard library</a>
+    <a href="../../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="sqlite-tool-on-linux">SQLite tool on Linux</h1>
+<h2 id="arm64">ARM64</h2>
+<p>The shared manifest resolves the Linux SQLite query, Files, and Process provider variants from the output target. Supply a local SQLite bundle with the approved loader and backend files. The runner supplies the <a href="../../../../examples/sqlite-tool/files/linux/package.linux-native.lock.html">ARM64 native lock</a>. The native lock binds the exact target-specific application lock and the hashes of the four local libraries. <a href="https://github.com/finiteloop/truss/blob/main/CONTRIBUTING.md#scoped-linux-sqlite-linking">Native lock format and premises</a></p>
+<p>Use the checkout check with the two compiler binaries, the approved directory, and a locally cached ARM64 image.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> programs/sqlite-tool/linux/check.sh /path/to/truss-bootstrap /path/to/truss <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    /path/to/approved-sqlite-bundle LOCAL_ARM64_IMAGE_ID</span></code></pre></div>
+<p>The bootstrap verifies the linked executable before publishing. The check builds a private self-hosted candidate and enables its execution inside the fixture. Both run with networking disabled and the approved files mounted read-only. Each case starts a new process for initialization, commit, rollback, and reopening. The fixture also checks exact output for a quoted key, invalid UTF-8 rejection, missing-key status, and usage errors. <a href="../../../../examples/sqlite-tool/index.html">Application usage</a></p>
+<h2 id="amd64">amd64</h2>
+<p>Run from the checkout root in a Linux amd64 environment with the <a href="https://github.com/finiteloop/truss/blob/main/CONTRIBUTING.md#build-the-toolchain">installed amd64 toolchain</a> and an approved local SQLite bundle. The <a href="../../../../examples/sqlite-tool/files/linux/package.x86_64-unknown-linux-gnu.native.lock.html">native lock</a> lists the exact backend and loader hashes. Use a fresh working directory and keep networking disabled for this check.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-eu</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">install</span><span class="op">=</span>/path/to/installed-truss</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">approved</span><span class="op">=</span>/path/to/approved-amd64-sqlite-bundle</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">target</span><span class="op">=</span>x86_64-unknown-linux-gnu</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="va">fixture</span><span class="op">=</span>programs/sqlite-tool/linux</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> <span class="st">&quot;</span><span class="va">${TMPDIR</span><span class="op">:-</span>/tmp<span class="va">}</span><span class="st">/truss-sqlite-tool-amd64.XXXXXX&quot;</span><span class="va">)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="va">app</span><span class="op">=</span><span class="va">$work</span>/application</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="va">bundle</span><span class="op">=</span><span class="va">$work</span>/bundle</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="va">truss</span><span class="op">=</span><span class="va">$install</span>/bin/truss</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/../main.truss&quot;</span> <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/../store.truss&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/&quot;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/../package.truss&quot;</span> <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/../package.</span><span class="va">$target</span><span class="st">.lock&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">/&quot;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/package.</span><span class="va">$target</span><span class="st">.native.lock&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">/&quot;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> file <span class="kw">in</span> libsqlite3.so.0 libm.so.6 libc.so.6 ld-linux-x86-64.so.2<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">test</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">$approved</span><span class="st">/</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">test</span> ! <span class="at">-L</span> <span class="st">&quot;</span><span class="va">$approved</span><span class="st">/</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cp</span> <span class="st">&quot;</span><span class="va">$approved</span><span class="st">/</span><span class="va">$file</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">/&quot;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$truss</span><span class="st">&quot;</span> fetch <span class="at">--offline</span> <span class="at">--locked</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$truss</span><span class="st">&quot;</span> build-native <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> bootstrap</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$truss</span><span class="st">&quot;</span> verify-native <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="at">--replay-only</span> <span class="dt">\</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> bootstrap</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$truss</span><span class="st">&quot;</span> build-native <span class="at">--self-hosted</span> <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> self-hosted</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$truss</span><span class="st">&quot;</span> build-native <span class="at">--self-hosted</span> <span class="at">--linux-sqlite-tool</span> <span class="at">--target</span> <span class="st">&quot;</span><span class="va">$target</span><span class="st">&quot;</span> <span class="at">--replay-only</span> <span class="dt">\</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$app</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> self-hosted-replay</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cmp</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">/self-hosted&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">/self-hosted-replay&quot;</span></span></code></pre></div>
+<p>The bootstrap independently checks its complete linked image. The self-hosted build uses the installed compiler and the bootstrap's scoped native verifier. The final comparison checks byte-identical replay of the self-hosted image. To run the same application cases with the pinned amd64 loader, copy the case script into the working directory with its loader name adjusted.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s/ld-linux-aarch64\.so\.1/ld-linux-x86-64.so.2/&#39;</span> <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;</span><span class="va">$fixture</span><span class="st">/native-cases.sh&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$work</span><span class="st">/native-cases.sh&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">timeout</span> 30 sh <span class="st">&quot;</span><span class="va">$work</span><span class="st">/native-cases.sh&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> bootstrap <span class="st">&quot;</span><span class="va">$work</span><span class="st">/c0-cases&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">timeout</span> 30 sh <span class="st">&quot;</span><span class="va">$work</span><span class="st">/native-cases.sh&quot;</span> <span class="st">&quot;</span><span class="va">$bundle</span><span class="st">&quot;</span> self-hosted <span class="st">&quot;</span><span class="va">$work</span><span class="st">/c2-cases&quot;</span></span></code></pre></div>
+
+
+  </main>
+</div>
+<script src="../../../../assets/search-index.js"></script>
+<script src="../../../../assets/site.js"></script>
+</body>
+</html>

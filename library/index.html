@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truss standard library · Truss</title>
+<link rel="stylesheet" href="../assets/highlight.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../about.html">About</a>
+    <a href="../examples/index.html">Examples</a>
+    <a href="../library/index.html">Standard library</a>
+    <a href="../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../about.html" data-page="about.html">About Truss</a></li><li><a href="../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="truss-standard-library">Truss standard library</h1>
+<p>Choose a package by task. Its README explains the contract guarantees you can use from application code. The library reference covers provider bindings and target requirements.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Packages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../library/archive/index.html">Archives</a></td>
+<td><a href="../library/archive/path/index.html">Archive paths</a>, <a href="../library/archive/tar/index.html">Tar</a>, <a href="../library/archive/tar/pax/index.html">PAX</a>, <a href="../library/archive/zip/index.html">ZIP</a>, <a href="../library/archive/zip/zip64/index.html">ZIP64</a>, <a href="../library/archive/zip/writer/index.html">ZIP writer</a>, <a href="../library/archive/zip/extract/index.html">ZIP extraction</a></td>
+</tr>
+<tr>
+<td><a href="../library/collections/index.html">Collections</a></td>
+<td><a href="../library/collections/vec/index.html">Vec</a>, <a href="../library/collections/deque/index.html">Deque</a>, <a href="../library/collections/heap/index.html">Heap</a>, <a href="../library/collections/map/index.html">Map</a>, <a href="../library/collections/owning-map/index.html">OwningMap</a>, <a href="../library/collections/owning-set/index.html">OwningSet</a>, <a href="../library/collections/scalar-map/index.html">ScalarMap</a>, <a href="../library/collections/byte-map/index.html">ByteMap</a>, <a href="../library/collections/sort/index.html">Sort</a>, <a href="../library/collections/word-counts/index.html">WordCounts</a></td>
+</tr>
+<tr>
+<td><a href="../library/compress/index.html">Compression</a></td>
+<td><a href="../library/compress/deflate/index.html">DEFLATE</a>, <a href="../library/compress/gzip/index.html">Gzip</a>, <a href="../library/compress/zlib/index.html">Zlib</a></td>
+</tr>
+<tr>
+<td><a href="../library/crypto/index.html">Cryptography</a></td>
+<td><a href="../library/crypto/sha256/index.html">SHA-256</a>, <a href="../library/crypto/hmac-sha256/index.html">HMAC-SHA-256</a>, <a href="../library/crypto/pbkdf2-sha256/index.html">PBKDF2-SHA-256</a>, <a href="../library/crypto/random/index.html">System randomness</a></td>
+</tr>
+<tr>
+<td><a href="../library/database/index.html">Database</a></td>
+<td><a href="../library/database/sql/index.html">SQL</a>, <a href="../library/database/sqlite/index.html">SQLite</a>, <a href="../library/database/postgres/index.html">PostgreSQL</a>, <a href="../library/database/sql/pool/owned/index.html">Connection pools</a></td>
+</tr>
+<tr>
+<td><a href="../library/encoding/index.html">Encoding</a></td>
+<td><a href="../library/encoding/byte-order/index.html">Byte order</a>, <a href="../library/encoding/utf8/index.html">UTF-8</a>, <a href="../library/encoding/streaming-utf8/index.html">Streaming UTF-8</a>, <a href="../library/encoding/json/index.html">JSON</a>, <a href="../library/encoding/json-stream/index.html">JSON streams</a>, <a href="../library/encoding/json-codec/index.html">Typed JSON</a>, <a href="../library/encoding/csv/index.html">CSV</a>, <a href="../library/encoding/numbers/index.html">Numbers</a>, <a href="../library/encoding/decimal/index.html">Decimal</a>, <a href="../library/encoding/base64/index.html">Base64</a>, <a href="../library/encoding/hex/index.html">Hex</a>, <a href="../library/encoding/varint/index.html">Varint</a>, <a href="../library/encoding/journal-frame/index.html">Journal frames</a></td>
+</tr>
+<tr>
+<td><a href="../library/hash/index.html">Hashing</a></td>
+<td><a href="../library/hash/adler32/index.html">Adler-32</a>, <a href="../library/hash/crc32/index.html">CRC-32 and CRC-32C</a></td>
+</tr>
+<tr>
+<td><a href="../library/html/index.html">HTML</a></td>
+<td><a href="../library/html/template/index.html">Templates</a></td>
+</tr>
+<tr>
+<td><a href="../library/network/http/index.html">HTTP</a></td>
+<td><a href="../library/network/http/client/index.html">Client</a>, <a href="../library/network/http/server/index.html">HTTPS service</a>, <a href="../library/network/http/router/index.html">Routing</a>, <a href="../library/network/http/server/request-plan/index.html">HTTP/1 request admission</a>, <a href="../library/network/http/two/index.html">HTTP/2 framing and streams</a>, <a href="../library/network/http/two/hpack/index.html">HPACK</a></td>
+</tr>
+<tr>
+<td><a href="../library/io/index.html">I/O</a></td>
+<td><a href="../library/io/paths/index.html">Paths</a>, <a href="../library/io/files/index.html">Files</a>, <a href="../library/io/rooted-files/index.html">Rooted directories</a>, <a href="../library/io/file-publication/index.html">File publication</a>, <a href="../library/io/buffered-bytes/index.html">Buffered bytes</a>, <a href="../library/io/stream/index.html">Streams</a></td>
+</tr>
+<tr>
+<td><a href="../library/log/index.html">Logging</a></td>
+<td><a href="../library/log/structured/index.html">Structured records</a>, <a href="../library/log/sink/index.html">Standard streams</a></td>
+</tr>
+<tr>
+<td><a href="../library/memory/index.html">Memory</a></td>
+<td><a href="../library/memory/arena/index.html">Arena</a>, <a href="../library/memory/bytes/index.html">Bytes</a>, <a href="../library/memory/owned-buffer/index.html">OwnedBuffer</a>, <a href="../library/memory/regions/index.html">Memory regions</a></td>
+</tr>
+<tr>
+<td><a href="../library/mime/index.html">MIME</a></td>
+<td><a href="../library/mime/media-type/index.html">Media types</a>, <a href="../library/mime/multipart/index.html">Multipart</a></td>
+</tr>
+<tr>
+<td><a href="../library/network/index.html">Network</a></td>
+<td><a href="../library/network/ip-address/index.html">IP addresses</a>, <a href="../library/network/dns/index.html">DNS</a>, <a href="../library/network/dns/configured/client/index.html">Configured DNS client</a>, <a href="../library/network/tcp/index.html">TCP</a>, <a href="../library/network/udp/index.html">UDP</a>, <a href="../library/network/unix-socket/index.html">Unix sockets</a>, <a href="../library/network/poll/index.html">Poll</a>, <a href="../library/network/url/index.html">URLs</a></td>
+</tr>
+<tr>
+<td><a href="../library/system/index.html">System</a></td>
+<td><a href="../library/system/time/index.html">Time and deadlines</a>, <a href="../library/system/clock/index.html">Clocks</a>, <a href="../library/system/cancellation/index.html">Cancellation</a>, <a href="../library/system/signal/index.html">Signals</a>, <a href="../library/system/args/index.html">Arguments</a>, <a href="../library/system/env/index.html">Environment</a>, <a href="../library/system/subprocess/index.html">Subprocesses</a>, <a href="../library/system/process-workers/index.html">Process workers</a>, <a href="../library/system/pipe/index.html">Pipes</a></td>
+</tr>
+<tr>
+<td><a href="../library/testing/index.html">Testing</a></td>
+<td><a href="../library/testing/assertions/index.html">Byte assertions</a>, <a href="../library/testing/http/index.html">Scripted HTTP</a></td>
+</tr>
+<tr>
+<td><a href="../library/text/index.html">Text</a></td>
+<td><a href="../library/text/utf8-string/index.html">UTF-8 strings</a>, <a href="../library/text/format/index.html">Formatting</a>, <a href="../library/text/unicode/index.html">Unicode</a>, <a href="../library/text/unicode/case/index.html">Case conversion</a>, <a href="../library/text/unicode/casefold/index.html">Case folding</a>, <a href="../library/text/unicode/normalization/index.html">Normalization</a>, <a href="../library/text/regexp/index.html">Regular expressions</a></td>
+</tr>
+<tr>
+<td>TLS</td>
+<td><a href="../library/network/tls-stream/index.html">Streams</a>, <a href="../library/network/tls-stream/reactor/index.html">Reactor</a>, <a href="../library/network/tls/index.html">macOS client</a>, <a href="../library/network/tls-server/index.html">Darwin Keychain server</a>, <a href="../library/network/tls-stream/engine/backend/index.html">Engine boundary</a></td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/finiteloop/truss/blob/main/truss.workspace">Package IDs and versions</a> · <a href="../reference-library.html">Using the standard library</a> · <a href="../reference-library.html#foreign-dependencies">Foreign dependencies</a></p>
+
+
+  </main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

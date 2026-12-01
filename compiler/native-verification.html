@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native verification · Truss</title>
+<link rel="stylesheet" href="../assets/highlight.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../about.html">About</a>
+    <a href="../examples/index.html">Examples</a>
+    <a href="../library/index.html">Standard library</a>
+    <a href="../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../about.html" data-page="about.html">About Truss</a></li><li><a href="../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="native-verification">Native verification</h1>
+<p>The bootstrap checks a supplied image against separately approved source and package locks. The checker resolves the graph and matches source definitions to the executable's actual instruction ranges and call destinations. Embedded digests bind the checked inputs. Trust in the inputs comes from their approval, and the report establishes only the scope it names. <a href="../bootstrap/src/main.rs.html">Verification dispatch</a> · <a href="../bootstrap/src/verify_image.rs.html">Linked call binding</a></p>
+<p>Self-hosted Mach-O images carry <code>TRUSSE\0\x01</code> records in <code>__TEXT,__trussproof</code> with source and lock digests, function ranges, and any import assumptions. The verifier checks the ranges against the actual linked calls. <a href="../bootstrap/src/artifact.rs.html">Mach-O evidence reader</a></p>
+<h2 id="closed-entry-point">Closed entry point</h2>
+<p>On ARM64 macOS, <code>truss-bootstrap verify PACKAGE --image IMAGE</code> checks an import-free Mach-O whose entry is <code>main() -&gt; UInt8</code>. The scalar checker compares the linked call graph under the declared scalar widths and preconditions. For supported borrowed storage and wide calls, the checker instead interprets the closed entry in typed source and machine code. It compares the reached arguments, returns, traps, and borrowed bytes. It checks actual view identity, access effects, initialized stack argument slots, indirect destinations, and frame restoration. The bounded interpreter admits up to 65,536 steps and 32 levels of nested calls. Ordinary execution assumes an aligned mapped stack large enough for the checked frames. <a href="../bootstrap/src/artifact.rs.html">Default verifier</a> · <a href="../bootstrap/src/native_memory/program.rs.html">Closed interpreter</a></p>
+<h2 id="checking-one-function">Checking one function</h2>
+<p>Add <code>--function NAME</code> for a unique reachable definition. This mode compares the approved function's behavior over the admitted inputs of its supported symbolic fragment. The scope can include return values, traps, stack accesses, ABI restoration, and the final bytes of supported borrows. Some profiles use an independently checked typed-core model for a specific operation, such as a fill loop or byte fold.</p>
+<p>The caller supplies the declared preconditions, the required ABI representation, and enough aligned writable stack. Borrowed storage must be live, initialized, correctly aligned, and disjoint from private frames. A mutable borrow grants exclusive access. Reborrows stay within the original view and its permissions. The scoped arena regression checks disjoint byte subviews and rejects linked changes to their writes and offsets. <a href="../bootstrap/src/memory_artifact.rs.html">Named-function verifier</a> · <a href="../bootstrap/src/memory_artifact_tests.rs.html#L3399">Arena regression</a> · <a href="https://github.com/finiteloop/truss/blob/main/verification/README.md">Independent models</a></p>
+<p>The bounded <code>model buffer</code> declaration has a source check. The bootstrap evaluates the typed observers on the same reservation before and after grow or append. It checks the initialized prefix, capacity and length changes, and absence of writes on failure. <a href="../bootstrap/src/native_memory/buffer_model.rs.html">Buffer model checker</a></p>
+<h2 id="checking-linked-host-adapters">Checking linked host adapters</h2>
+<p>On an evidence-bearing self-hosted Darwin image, <code>--host</code> checks the host and inline operation sites bound to source. It checks actual register and stack projections, extent checks, return conversion, and the resolved import symbols. A direct branch must enter a checked adapter at its start. The enclosing function must supply valid typed operands, live storage, and sufficient writable stack. The report names the selected host assumptions, including what the OS or backend must do with those operands. <a href="../bootstrap/src/native_host.rs.html">Host verifier</a> · <a href="../compiler/native-code.html#native-bundle-approval">Native bundle approval</a></p>
+<h2 id="scoped-concurrency">Scoped concurrency</h2>
+<ul>
+<li><strong>Tasks and parallel loans.</strong> The Darwin linked adapter checks the worker entry, argument transfer, call targets, and join before returning a result or restoring the loans. Failed creation starts neither invocation of <code>parallel_each</code>. The host must publish the arguments before the worker starts and make the worker's writes visible at successful join. Cancellation publishes with <code>STLR</code> and observes with <code>LDAR</code> at a worker poll. The caller still joins. <a href="../bootstrap/src/native_host.rs.html">Thread adapters</a> · <a href="../compiler/scoped_tasks_native.truss.html">Cancellation lowering</a></li>
+<li><strong>Single-producer, single-consumer channels.</strong> The sender copies the payload before release-publishing its tail. The receiver acquires sender close before sampling the tail, acquires the tail before reading the payload, and release-publishes its head after copying. The sender acquires the head before reuse. The sender publishes its close flag after its final tail update. Reclamation acquires sender close before checking for an empty ring and unmapping. The checked order relies on valid ring indices and live aligned descriptors, zero-initialized mappings, coherent acquire and release observations, and visibility of the final tail after acquiring sender close. A send already admitted before receiver close can still publish. <a href="../bootstrap/src/native_channel.rs.html">Channel windows</a> · <a href="../bootstrap/tests/spsc_model.rs.html">Bounded interleavings</a></li>
+<li><strong>Mutex transactions.</strong> <code>--mutex</code> also checks the linked predicate and update for the supported record fragment. An update uses a private candidate. A busy or rejected update makes no protected-state writes, and an accepted candidate is copied back before unlock. The check assumes a live stable context, the constructor's immutable predicate, access through the approved operations, and the host lock's mutual exclusion and acquire and release visibility. Progress and fairness depend on the caller and scheduler. <a href="../bootstrap/src/native_host.rs.html#L364">Mutex verifier</a></li>
+</ul>
+<h2 id="checking-a-closed-heap-program">Checking a closed heap program</h2>
+<p><code>--heap</code> interprets a closed Darwin entry with checked mapping and unmapping adapters. It tracks allocation identity, extent, initialized typed elements, borrowed bytes, transfers and reclamation. The model runs once with all eligible mappings succeeding and once with each baseline request failing individually. It permits up to 16 eligible requests per execution and 256 bytes per extent. Successful mappings are modeled as private and zero-filled, and releasing a live mapping is modeled as successful. Every returning scenario must release all of its mappings. This can check that a failed grow leaves the original owner usable and that a successful grow copies the initialized prefix. <a href="../bootstrap/src/native_host.rs.html#L440">Heap checker</a> · <a href="../bootstrap/src/memory_artifact_tests.rs.html#L2741">Growth and cleanup regression</a></p>
+<h2 id="checking-a-closed-probe-against-a-reachable-function">Checking a closed probe against a reachable function</h2>
+<p>Use <code>--function NAME --probe-package PROBE --probe-image IMAGE</code> with the target's own <code>--image</code>. The checker runs the supplied closed heap probe and matches the target function and all of its reachable Truss callees to probe bodies that executed. It compares instruction bytes after normalizing admitted relocations, ordered call sites and destinations, and ABI widths. The claim applies to calls with the probe's checked initial arguments and borrowed bytes. <a href="../bootstrap/src/linked_probe.rs.html">Probe checker</a></p>
+<h2 id="linux-elf-verification">Linux ELF verification</h2>
+<p>Use <code>truss-bootstrap build --target TARGET</code> to emit the static ELF, then <code>truss-bootstrap verify --target TARGET --image IMAGE</code> to check it. The verifier regenerates the bootstrap's expected object from checked source and validates the complete image, including startup, calls, and emitted syscall thunks. The report names the applicable kernel premises. This scope covers the bootstrap's ELF encoding on ARM64 and amd64. The Darwin named-function, host, mutex, heap, and probe modes apply to Mach-O.</p>
+<p>Linux scoped tasks allocate a private guarded stack, start a thread with <code>clone</code>, and join using the kernel's clear-TID futex notification. The bootstrap image check covers calls and thunk bytes under the Linux mapping, thread, and futex premises. Channel publication and mutex sharing rely on the architecture's atomic and memory ordering rules. The runtime regressions exercise turn-taking across join, disjoint parallel writes, channel backpressure and reclamation, and the mutex invariant. <a href="../bootstrap/src/linux_threads.rs.html">ARM64 adapters</a> · <a href="https://github.com/finiteloop/truss/blob/main/verification/linux-concurrency/amd64.S">amd64 adapters</a> · <a href="../bootstrap/tests/fixtures/linux-concurrency/check.sh.html">Linux regression</a></p>
+<p>For a self-hosted static ELF, <code>verify --compiler COMPILER --target TARGET</code> compares the complete image to an offline rebuild with the supplied compiler and the saved target lock. This is a reproducibility check under the supplied compiler's source checking, lowering, and ELF emission. It checks the input identities before and after the rebuild. <code>--replay-only</code> requires an existing compatible proof receipt.</p>
+<p>On ARM64 and amd64 Linux, <code>verify-native --linux-tls-engine --target TARGET PACKAGE BUNDLE IMAGE</code> checks the bootstrap-produced managed TLS image and rechecks the approved bundle. The managed SQLite profiles use their own flags with the same command structure. For a self-hosted image, pass <code>--compiler COMPILER</code> before the profile option. Verification regenerates the sealed candidate with the selected compiler and compares the complete image under the approved bundle. Add <code>--replay-only</code> to require the receipt from an earlier proof-producing build. The self-hosted reproducibility check relies on the selected compiler's lowering. <a href="../compiler/native-code.html#candidate-sealing">Candidate sealing</a> · <a href="../bootstrap/src/native.rs.html">Linux verification paths</a></p>
+<h2 id="queue-tail-regression">Queue-tail regression</h2>
+<p>The queue-tail fixture widens two bytes before adding them and proves the sum fits below 512. The ARM64 emitter can use <code>AND #255</code> for the residue modulo 256. The linked checker follows the actual call to the selected provider. The regression checks byte-identical strict replay, rejection when the range certificate is missing, and rejection of a separately built image using <code>AND #511</code>. <a href="https://github.com/finiteloop/truss/blob/main/bootstrap/tests/fixtures/queue-tail-build">Fixture</a> · <a href="../bootstrap/tests/stage_one.rs.html#L515">Compiler regression</a></p>
+
+
+  </main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

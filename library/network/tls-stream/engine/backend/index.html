@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS engine boundary · Truss</title>
+<link rel="stylesheet" href="../../../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../../../about.html">About</a>
+    <a href="../../../../../examples/index.html">Examples</a>
+    <a href="../../../../../library/index.html">Standard library</a>
+    <a href="../../../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="tls-engine-boundary">TLS engine boundary</h1>
+<p>Run TLS over ciphertext and plaintext supplied by the caller. The adapter owns the TLS session. A transport owns the socket, readiness, deadlines, and partial transfers. The Rustls implementation supports explicit PEM trust, and its macOS HTTP client profile can use system trust.</p>
+<h2 id="contract-guarantees">Contract guarantees</h2>
+<p>The transfer operations bound accepted or produced counts by the supplied view. A successful ciphertext feed accepts the entire offer. Each returned session has an owner to close, including sessions from rejected configurations.</p>
+<p>Authentication, cryptographic operations, randomness, and queue contents rely on the selected engine. The linked check binds the approved native image and its three foreign operations. System trust evaluation may call OS certificate services, so its latency is a premise of the transport's deadline policy. <a href="../../../../../library/network/tls-stream/engine/backend/tls_backend.truss.html">Contract</a></p>
+<p>Package locks that select <code>truss/network/tls-stream/engine/backend/rustls@1.1.0</code> require an adapter built or requalified for that release. The adapter must support automatic HTTP negotiation through ALPN configuration value 5 and report the selected protocol through operation 14. Use the matching adapter and package lock when staging an image.</p>
+<h2 id="configuration">Configuration</h2>
+<p><code>open</code> takes a 12-byte header followed by exactly two counted fields. The header contains a role byte, an ALPN byte, two zero bytes, and two big-endian <code>UInt32</code> field lengths. The first field is nonempty. The whole configuration may contain at most 262,144 bytes.</p>
+<p>The <a href="../../../../../library/network/tls-stream/engine/configuration/configuration.truss.html">Truss configuration provider</a> translates typed profiles and protocols into this format. Its proof bounds the written extent, preserves the suffix, and preserves the entire destination when configuration is rejected. A replacement engine can bind the same <code>TlsBackend</code> contract without changing this codec or the transport.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>First field</th>
+<th>Second field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, TLS 1.3 client</td>
+<td>DNS or numeric IP reference identity</td>
+<td>Explicit PEM roots</td>
+</tr>
+<tr>
+<td>2, TLS 1.3 server</td>
+<td>PEM certificate chain</td>
+<td>One PEM private key</td>
+</tr>
+<tr>
+<td>3, compatible HTTP client</td>
+<td>DNS or numeric IP reference identity</td>
+<td>Explicit PEM roots or an empty field for macOS system trust</td>
+</tr>
+</tbody>
+</table>
+<p>ALPN values 0, 1, 2, and 3 mean none, <code>http/1.1</code>, <code>h2</code>, and <code>postgresql</code>. The selected protocol must match. Role 3 uses value 4 for <code>http/1.1</code> with an optional selection. Value 5 enables automatic HTTP negotiation for all three roles. It offers <code>h2</code> first, then <code>http/1.1</code>, and permits an absent selection. Role 3 enables TLS 1.2 and 1.3 and requires a verified identity and root chain. Servers request no client certificate. Resumption and early data are disabled for these profiles.</p>
+<p>Use <code>start_server</code> to prepare an independent session for an accepted stream from the listener's parsed server credentials. A rejected template yields an inert session. Each returned session remains valid after the template closes. Use <code>abort</code> to release the engine immediately through a mutable loan. The owner becomes inert and still requires <code>close</code>.</p>
+<p>The server session set holds the parsed credentials and two independent peers. A reactor selects the peer by slot and manages its own sockets, readiness, and generation checks. Aborting one engine slot leaves the other peer usable, and the empty slot can accept a fresh handshake.</p>
+<h2 id="operations">Operations</h2>
+<p>Every call returns a status and a value. Operations with nonempty views require up to 16,384 initialized bytes. Output operations write only their reported prefix. Feed takes complete custody of the offered ciphertext on success. A loopback driver can consume output directly. A socket driver previews the engine's queue and acknowledges only the prefix accepted by the socket. The unacknowledged suffix remains available on the next preview.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Successful value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, feed ciphertext</td>
+<td>Full input view length</td>
+</tr>
+<tr>
+<td>2, emit ciphertext</td>
+<td>Ciphertext bytes written</td>
+</tr>
+<tr>
+<td>3, offer plaintext</td>
+<td>Plaintext bytes accepted</td>
+</tr>
+<tr>
+<td>4, read plaintext</td>
+<td>Plaintext bytes written</td>
+</tr>
+<tr>
+<td>5, query state with an empty view</td>
+<td>State bits</td>
+</tr>
+<tr>
+<td>6, mark transport EOF with an empty view</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>7, queue <code>close_notify</code> with an empty view</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>8, preview ciphertext</td>
+<td>Ciphertext bytes copied</td>
+</tr>
+<tr>
+<td>9, acknowledge prefix using view length</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>10, remember a plaintext offer up to 4,096 bytes</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>11, compare a retry with the remembered plaintext</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>12, clear a remembered offer with an empty view</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>14, query authenticated ALPN with an empty view</td>
+<td>0 absent, 1 <code>http/1.1</code>, 2 <code>h2</code>, 3 <code>postgresql</code></td>
+</tr>
+</tbody>
+</table>
+<p>The state bits are 1 for engine wants ciphertext, 2 for pending output ciphertext, 4 for accepted handshake, 8 for pending plaintext, 16 for peer <code>close_notify</code>, and 32 for transport EOF. The first bit guides socket reads. The engine can still consume already staged ciphertext while handshake output is pending. Drain pending plaintext before feeding additional ciphertext. Before publishing an authenticated stream, drain and send pending handshake output. Deliver pending plaintext before reporting the terminal state. Drain and send any queued <code>close_notify</code> before closing a healthy transport.</p>
+<p>Status values are 0 success, 1 would block, 2 invalid argument, 3 protocol failure, 4 identity rejected, 5 trust rejected, 6 version rejected, 7 ALPN rejected, 8 authenticated peer close, 9 truncated transport, and 10 handshake pending. A non-success status carries a zero value. Contradictory or unknown foreign reports become protocol failures.</p>
+<p>When Rustls queues a fatal protocol alert, the state query reports only pending ciphertext. The transport can send the alert within the original deadline, then the engine reports the saved rejection. Handshake admission, input, and application I/O remain rejected during the drain. A local policy rejection ends the handshake immediately. <a href="../../../../../library/network/tls-stream/engine/backend/rustls/native/src/session.rs.html">Engine state and alert handling</a></p>
+<h2 id="build-the-macos-adapter">Build the macOS adapter</h2>
+<p>Use the pinned Cargo lock in the Rustls provider's <code>native</code> directory. Prepare its dependencies once, then build offline.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> rustc <span class="at">--locked</span> <span class="at">--offline</span> <span class="at">--release</span> <span class="at">--manifest-path</span> rustls/native/Cargo.toml <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-C</span> link-arg=-Wl,-install_name,@loader_path/libtruss-tls-engine.dylib <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-C</span> link-arg=-Wl,-current_version,1.0.0 <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-C</span> link-arg=-Wl,-compatibility_version,1.0.0 <span class="dt">\</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-C</span> link-arg=-Wl,-dead_strip_dylibs <span class="dt">\</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-C</span> link-arg=-Wl,-fixup_chains</span></code></pre></div>
+<p>The release module exports exactly <code>truss_tls_engine_open</code>, <code>truss_tls_engine_call</code>, and <code>truss_tls_engine_close</code>. The native bundle uses the installed name <code>libtruss-tls-engine.dylib</code>. Verify the artifact and its matching package and native locks with the managed linker before use.</p>
+<p>Pass the approved adapter and its <code>package.native.lock</code> together to <code>truss stage-native --rustls PACKAGE PREBUILT_DIRECTORY BUNDLE_DIRECTORY</code>. Staging checks the adapter digest, the package lock identity, and the loader graph before publishing the directory. The lock is an input from artifact qualification.</p>
+<p>Run <a href="https://github.com/finiteloop/truss/blob/main/library/network/tls-stream/engine/backend/tests/loopback/check-macos.sh">the macOS engine fixture</a> with the two compiler executables. It uses committed local credentials and checks a fragmented handshake, wrong identity, required and optional ALPN, rejection of early plaintext, exact transfer, and the difference between <code>close_notify</code> and truncation. The macOS system trust case rejects the fixture’s private root. The fixture drives the same Truss package through both managed link paths without a network peer.</p>
+<h3 id="qualify-a-prebuilt-macos-adapter">Qualify a prebuilt macOS adapter</h3>
+<p>From the checkout root, point the fixture at the directory containing the candidate <code>libtruss-tls-engine.dylib</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">TRUSS_RUSTLS_NATIVE_DIR</span><span class="op">=</span>/path/to/approved/rustls-1.1.0 <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sh</span> library/network/tls-stream/engine/backend/tests/loopback/check-macos.sh <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    truss-bootstrap /path/to/truss-compiler</span></code></pre></div>
+<p>The fixture checks operation 14 before and after authentication and verifies the selected protocol for <code>h2</code>, <code>http/1.1</code>, and absent ALPN. This qualifies the supplied artifact before you stage an application. <a href="https://github.com/finiteloop/truss/blob/main/library/network/tls-stream/engine/backend/tests/loopback/main.truss">ALPN cases</a></p>
+<h2 id="build-the-linux-adapter">Build the Linux adapter</h2>
+<p>Build the same pinned Cargo package on the target architecture using <code>cargo rustc --locked --offline --release -- -C link-arg=-Wl,-soname,libtruss_tls_engine.so.1</code>. Supply the resulting library under its SONAME with the target's <code>libgcc_s.so.1</code>, <code>libc.so.6</code>, and dynamic loader. ARM64 uses <code>ld-linux-aarch64.so.1</code> and amd64 uses <code>ld-linux-x86-64.so.2</code>. The managed linker checks architecture, artifact digests, and the loader dependency graph.</p>
+<p>Use the 1.1.0 adapter in the <a href="https://github.com/finiteloop/truss/blob/main/library/network/tls-stream/tests/openssl/README.md">Linux interop fixture</a> to qualify the image and its loaders against the target lock.</p>
+<p>For an approved ARM64 bundle, <code>package.linux-native.lock</code> starts with <code>truss-linux-rustls-engine-lock-v1</code>, the <code>target</code> record, and the SHA-256 <code>package-lock</code> record for the tracked target lock. The four <code>artifact NAME SHA256</code> records follow in the order engine, GCC runtime, libc, and loader. Use the bundle's loader and library path when running the fixture on Linux.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> build-native <span class="at">--linux-tls-engine</span> <span class="at">--target</span> aarch64-unknown-linux-gnu PACKAGE BUNDLE loopback</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify-native <span class="at">--linux-tls-engine</span> <span class="at">--target</span> aarch64-unknown-linux-gnu PACKAGE BUNDLE loopback</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">BUNDLE/ld-linux-aarch64.so.1</span> <span class="at">--library-path</span> BUNDLE BUNDLE/loopback</span></code></pre></div>
+<p>To qualify a self-hosted image, pass <code>--compiler SELF_HOSTED_COMPILER</code> before <code>--linux-tls-engine</code> to both commands. Verification regenerates and seals the self-hosted image and compares all its bytes. Add <code>--replay-only</code> after an initial proof-producing build. Both compiler stages ran the ARM64 and amd64 fixtures with the pinned loaders. The amd64 run used x86 translation on ARM64.</p>
+
+
+  </main>
+</div>
+<script src="../../../../../assets/search-index.js"></script>
+<script src="../../../../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Records, enums, and matching · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="4-records-enums-and-matching">4. Records, enums, and matching</h1>
+<p>A record groups named fields. An enum represents one of several alternatives, each with its own payload. Together they let a function return an outcome that its caller can handle directly.</p>
+<h2 id="records">Records</h2>
+<p>Declare a record by listing its fields and their types. A record literal can give fields in a different order by name. Its expected type comes from the binding, argument, or result context. Use <code>position.row</code> to read a field. A mutable record binding permits assignment to its writable fields.</p>
+<p>Records have nominal types. A function that takes <code>Position</code> expects that declaration's type, even if another record has the same fields in the same order. Package imports can qualify record types, as in <code>Net.Address</code>. Package identity and visibility are covered in <a href="07-packages-and-providers.html">chapter 7</a>.</p>
+<h2 id="enums-and-matches">Enums and matches</h2>
+<p>A variant can carry a payload such as a record or an error code. <code>match</code> covers each variant and gives its arm access to that variant's payload. A pattern such as <code>Found(position)</code> names the payload. <code>UnknownTag(_)</code> discards the integer payload. For payloads that own resources, the match must account for that ownership. <a href="05-ownership-and-borrowing.html">Ownership and borrowing</a></p>
+<p>Copy this program into <code>main.truss</code> in a dependency-free package. It decodes a tagged position and checks the expected field values.</p>
+<pre class="truss"><code>record Position { row: UInt8, column: UInt8 }
+enum PositionReading { Missing, Found(Position), UnknownTag(UInt8) }
+
+function decode(tag: UInt8, row: UInt8, column: UInt8) -&gt; PositionReading {
+    if tag == 0 {
+        PositionReading.Missing
+    } else if tag == 1 {
+        Found(Position { column: column, row: row })
+    } else {
+        UnknownTag(tag)
+    }
+}
+
+function main() -&gt; UInt8 {
+    match decode(1, 12, 9) {
+        Missing =&gt; 1,
+        Found(position) =&gt; if position.row == 12 and position.column == 9 { 0 } else { 2 },
+        UnknownTag(_) =&gt; 3,
+    }
+}</code></pre>
+<p>From the package directory, <code>truss run .</code> exits with status zero. Change the tag in <code>main</code> from <code>1</code> to <code>0</code> to exercise <code>Missing</code>. A tag of <code>2</code> exercises <code>UnknownTag</code>. Each choice goes through a different arm with its own exit status. Delete the <code>Missing</code> arm and run <code>truss check .</code> to see the exhaustiveness check.</p>
+<p>When the enclosing expression needs a value, every arm that completes normally supplies the same type. A payload-free enum such as <code>enum Direction { Input, Output }</code> can also use <code>==</code> or <code>!=</code> to compare values of the same enum type. For enums with payloads, use a match to inspect the active payload and compare any fields relevant to the operation.</p>
+<h2 id="use-a-type-to-remove-a-decision">Use a type to remove a decision</h2>
+<p>The coordinates in the example exist only in <code>Found</code>. Code handling <code>Missing</code> has no coordinates to validate, and code handling <code>UnknownTag</code> gets the original tag for a diagnostic. A record with separate <code>has_value</code> and <code>position</code> fields would require callers to track that relationship themselves. Choosing the enum makes the relationship part of the type.</p>
+<p><code>Option</code> and <code>Result</code> use the same pattern for common forms of absence and failure. <a href="06-errors-and-cleanup.html">Errors and cleanup</a></p>
+<hr />
+<p>← <a href="03-values-and-control-flow.html">Values, functions, and control flow</a> · <a href="index.html">Contents</a> · <a href="05-ownership-and-borrowing.html">Ownership, borrowing, and slices</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="03-values-and-control-flow.html">← 3. Values, functions, and control flow</a><a class="next" href="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

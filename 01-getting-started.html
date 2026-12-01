@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Install and run Truss · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="1-install-and-run-truss">1. Install and run Truss</h1>
+<p>A Truss package has a manifest and source files. You'll install the toolchain, write a package that prints a greeting, then check, build, and run it.</p>
+<h2 id="install-from-source">Install from source</h2>
+<p>Use an ARM64 Mac, an ARM64 GNU/Linux host, or an x86-64 GNU/Linux host. Install Rust and Cargo and the host C linker. On macOS, install the Apple command line tools. Run the installer from a checkout or a fresh extraction of the source archive. It uses pinned local inputs to build the Rust bootstrap and the compiler written in Truss. It replays the compiler's retained proofs and compares two consecutive self-hosted builds before installing the tools. <a href="reference-toolchain.html#host-and-target-support">Linux qualification and platform support</a></p>
+<p>Run this from the repository root.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">toolchain</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$work</span><span class="st">/toolchain&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> tools/install-truss.sh <span class="st">&quot;</span><span class="va">$toolchain</span><span class="st">&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$toolchain</span><span class="st">/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> <span class="at">--version</span></span></code></pre></div>
+<p>Keep using this shell for the example commands. The installation stays in the temporary directory until that directory is removed.</p>
+<p>The installer keeps each published <code>package.proof</code> alongside the package source. The toolchain obtains standard-library dependencies and their proof files from the installation. <a href="13-reusing-proofs.html#reuse-existing-library-proofs">Reuse library proofs</a></p>
+<ul>
+<li><code>truss</code> is the self-hosted compiler you use to check, build, run, and test packages.</li>
+<li><code>truss-bootstrap</code> is the Rust compiler and independent executable verifier.</li>
+</ul>
+<p>The installation also ships the <a href="https://github.com/finiteloop/truss/blob/main/skills/truss-package-author/SKILL.md">package-authoring skill</a> at <code>share/truss/skills/truss-package-author/SKILL.md</code>.</p>
+<h2 id="create-a-package">Create a package</h2>
+<p>Make a fresh directory for this example.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">hello</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$work</span><span class="st">/hello&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">&quot;</span><span class="va">$hello</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Save this as <code>$hello/package.truss</code>. The braces are empty because the example uses built-in language operations.</p>
+<pre class="truss"><code>package &quot;hello&quot; {}</code></pre>
+<p>Save this as <code>$hello/main.truss</code>.</p>
+<pre class="truss"><code>function main() -&gt; UInt8 effects { write_stdout } {
+    write_byte(&#39;H&#39;)
+    write_byte(&#39;i&#39;)
+    write_byte(&#39;\n&#39;)
+    0
+}</code></pre>
+<p>Execution starts at <code>main</code>. Its final expression supplies the exit status. Zero means success. The <code>write_stdout</code> effect declares what the three calls do outside the function. Other functions have their own effects, which we'll examine in <a href="08-effects-and-host-interfaces.html">Effects and host interfaces</a>.</p>
+<h2 id="check-build-and-run">Check, build, and run</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> lock <span class="at">--offline</span> <span class="st">&quot;</span><span class="va">$hello</span><span class="st">&quot;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check <span class="st">&quot;</span><span class="va">$hello</span><span class="st">&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build <span class="st">&quot;</span><span class="va">$hello</span><span class="st">&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run <span class="st">&quot;</span><span class="va">$hello</span><span class="st">&quot;</span></span></code></pre></div>
+<p>The first command writes a lock for your installation target, even for a package with no dependencies. The next command checks the source. The final command builds and runs the program and returns its exit status. You should see one line.</p>
+<pre class="text"><code>Hi</code></pre>
+<p>You can also run the built executable directly in the matching host environment. These paths are relative to the package directory at <code>$hello</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Installation target</th>
+<th>Lock</th>
+<th>Executable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ARM64 macOS</td>
+<td><code>package.lock</code></td>
+<td><code>build/aarch64-apple-darwin/hello</code></td>
+</tr>
+<tr>
+<td>ARM64 GNU/Linux</td>
+<td><code>package.aarch64-unknown-linux-gnu.lock</code></td>
+<td><code>build/aarch64-unknown-linux-gnu/hello</code></td>
+</tr>
+<tr>
+<td>x86-64 GNU/Linux</td>
+<td><code>package.x86_64-unknown-linux-gnu.lock</code></td>
+<td><code>build/x86_64-unknown-linux-gnu/hello</code></td>
+</tr>
+</tbody>
+</table>
+<p>A package path is optional when the current directory already contains <code>package.truss</code>. Use <code>truss --help</code> for the self-hosted compiler's commands and the <a href="reference-toolchain.html">toolchain reference</a> for command and lockfile details. The next project uses a locked package with two dependencies and a checked claim about a frame.</p>
+<hr />
+<p><a href="index.html">Contents</a> · <a href="02-binary-frame.html">Project — Check a binary frame</a> →</p>
+
+<nav class="prevnext"><a class="next" href="02-binary-frame.html">2. Project — Check a binary frame →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

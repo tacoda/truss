@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Values, functions, and control flow · Truss</title>
+<link rel="stylesheet" href="assets/highlight.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="about.html">About</a>
+    <a href="examples/index.html">Examples</a>
+    <a href="library/index.html">Standard library</a>
+    <a href="compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="about.html" data-page="about.html">About Truss</a></li><li><a href="examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="3-values-functions-and-control-flow">3. Values, functions, and control flow</h1>
+<p>A Truss program starts at <code>main() -&gt; UInt8</code>. The entry function must be concrete and parameterless and cannot declare a precondition. A function can produce a value at the end of its body or leave early with <code>return</code>. The value returned by <code>main</code> becomes the process exit status.</p>
+<h2 id="bindings-and-types">Bindings and types</h2>
+<p><code>let</code> introduces a binding. The type can come from an annotation, a function signature, or another expression. Use <code>let mutable</code> when the binding will be assigned again. A package-level <code>const</code> defines a named value evaluated during compilation. Use <code>//</code> for a line comment.</p>
+<p>The built-in scalar types include <code>Bool</code> and fixed-width integers. The unit type <code>()</code> has one value, also written <code>()</code>. It is the return type when a function performs an action without producing data.</p>
+<p><code>Int8</code>, <code>Int16</code>, <code>Int32</code>, and <code>Int64</code> are signed. <code>UInt8</code>, <code>UInt16</code>, <code>UInt32</code>, and <code>UInt64</code> are unsigned. <code>SignedWord</code> and <code>UnsignedWord</code> use the target's word width, which is 64 bits on arm64 macOS. A context such as <code>let count: UInt16 = 3</code> determines the type of the literal. An annotation is particularly useful when the width is part of a protocol or a computation.</p>
+<p>Use an explicit conversion when changing width or signedness. For example, <code>UInt16(count)</code> puts <code>count</code> into the range of a <code>UInt16</code>. The conversion traps if the value falls outside that range. Arithmetic operands have the same type, so a calculation combining an eight-bit field and a sixteen-bit length must choose the width before the calculation.</p>
+<h2 id="integer-operations">Integer operations</h2>
+<p>Ordinary arithmetic traps on overflow. Division and <code>modulo</code> trap on zero divisors. Signed division uses a nonnegative remainder. For example, <code>-7 / 3</code> is <code>-3</code> and <code>-7 modulo 3</code> is <code>2</code>, since <code>-7 == 3 * -3 + 2</code>. The division of <code>Int8(-128)</code> by <code>-1</code> traps because the quotient is outside <code>Int8</code>. The corresponding remainder is <code>0</code>.</p>
+<p>A typical function can compile with bounds and overflow checks that run when it executes. To require the compiler to establish that a computation completes without such a trap for every admitted input, give the function a <code>terminates</code> clause and prove the operation's bounds from its preconditions and control flow. <a href="09-writing-contracts.html">Writing contracts</a></p>
+<table>
+<thead>
+<tr>
+<th>Intent</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compute a value that must fit</td>
+<td>Ordinary arithmetic such as <code>a + b</code>, or a conversion such as <code>UInt16(value)</code></td>
+</tr>
+<tr>
+<td>Handle failure explicitly</td>
+<td><code>checked_add</code>, <code>checked_subtract</code>, <code>checked_multiply</code>, <code>checked_negate</code>, <code>checked_divide</code>, <code>checked_modulo</code>, or <code>checked_convert&lt;Destination&gt;</code></td>
+</tr>
+<tr>
+<td>Keep the low bits at the operand width</td>
+<td><code>wrapping_add</code>, <code>wrapping_subtract</code>, <code>wrapping_multiply</code>, or <code>wrapping_negate</code></td>
+</tr>
+<tr>
+<td>Interpret the same bits at the same width</td>
+<td><code>reinterpret_bits&lt;Destination&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Checked operations return a <code>Result</code> with an <code>ArithmeticError</code> on failure. Wrapping operations are useful when the low bits are the desired output, as in some hashing algorithms. A bit reinterpretation keeps the bit pattern, so <code>reinterpret_bits&lt;Int8&gt;(UInt8(255))</code> yields <code>-1</code>.</p>
+<p>The bitwise operations are <code>bitwise_and</code>, <code>bitwise_or</code>, <code>bitwise_xor</code>, and <code>bitwise_not</code>. <code>shift_left</code> and <code>shift_right</code> take an <code>UnsignedWord</code> count and trap if it is at least the width. Left shift discards bits beyond that width. Right shift preserves the sign of a signed input and fills with zeros for an unsigned input.</p>
+<p>The following program checks signed division, wrapping arithmetic, and the error returned by a checked addition. Use the dependency-free package setup from <a href="01-getting-started.html">chapter 1</a> and put the listing in <code>main.truss</code>.</p>
+<pre class="truss"><code>function main() -&gt; UInt8 {
+    let sample: Int8 = -7
+    if sample / 3 != -3 or sample modulo 3 != 2 { return 1 }
+
+    let high: UInt8 = 255
+    if wrapping_add(high, 1) != 0 { return 2 }
+    if reinterpret_bits&lt;Int8&gt;(high) != -1 { return 3 }
+
+    match checked_add(high, 1) {
+        Success(_) =&gt; 4,
+        Error(reason) =&gt; if reason == ArithmeticError.Overflow { 0 } else { 5 },
+    }
+}</code></pre>
+<h2 id="branches-and-loops">Branches and loops</h2>
+<p>An <code>if</code> condition is a <code>Bool</code>. If the branch expression supplies an enclosing value, both branches supply the same type. A <code>while</code> loop repeats its body while the condition holds. The loop's updates must target mutable bindings.</p>
+<p><code>and</code> and <code>or</code> evaluate the right operand only if evaluating it can change the result. This lets a left-hand guard establish the conditions needed by the right-hand side. For example, <code>input.len &gt; 0 and input[0] == 10</code> only reads the first element of a nonempty slice.</p>
+<p>Truss evaluates call arguments left to right. An indexed assignment establishes its destination and checks its bounds before evaluating the value to store. This matters if evaluating that value can perform an effect or exit early.</p>
+<p>Replace the previous listing with this program to count complete newline-delimited records. The final partial record contributes zero to the count.</p>
+<pre class="truss"><code>const SEPARATOR: UInt8 = &#39;\n&#39;
+
+function count_records(input: &amp;Slice&lt;UInt8&gt;) -&gt; UnsignedWord
+    effects { read(input) }
+{
+    let mutable at: UnsignedWord = 0
+    let mutable count: UnsignedWord = 0
+    while at &lt; input.len {
+        if input[at] == SEPARATOR { count = count + 1 }
+        at = at + 1
+    }
+    count
+}
+
+function main() -&gt; UInt8 {
+    let sample = &quot;ready\nrunning\nincomplete&quot;
+    if count_records(&amp;sample) == 2 { 0 } else { 1 }
+}</code></pre>
+<p>Run <code>truss run .</code> from the package directory. Both programs exit with status zero for the supplied inputs. Try adding <code>\n</code> after <code>incomplete</code> inside the string literal and changing the expected count to three. For a type error, give the index in <code>count_records</code> the type <code>UInt8</code> and run <code>truss check .</code>. The loop condition mixes <code>UInt8</code> with <code>input.len</code>, an <code>UnsignedWord</code>. A slice index also requires <code>UnsignedWord</code>.</p>
+<p><a href="10-proving-a-contract.html">Writing proofs for loops and bounds</a></p>
+<hr />
+<p>← <a href="02-binary-frame.html">Project — Check a binary frame</a> · <a href="index.html">Contents</a> · <a href="04-records-and-enums.html">Records, enums, and matching</a> →</p>
+
+<nav class="prevnext"><a class="prev" href="02-binary-frame.html">← 2. Project — Check a binary frame</a><a class="next" href="04-records-and-enums.html">4. Records, enums, and matching →</a></nav>
+  </main>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

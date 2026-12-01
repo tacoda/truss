@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web database acceptance app · Truss</title>
+<link rel="stylesheet" href="../../assets/highlight.css">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../about.html">About</a>
+    <a href="../../examples/index.html">Examples</a>
+    <a href="../../library/index.html">Standard library</a>
+    <a href="../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="web-database-acceptance-app">Web database acceptance app</h1>
+<p><code>web-database</code> runs the application handler against the scripted SQL provider and a finite HTTP/1.x transcript. Stdin supplies consecutive fixed-length requests from separate scripted exchanges. Stdout contains their responses in order. All exchanges share one in-memory database session. Each response uses <code>Connection: close</code>.</p>
+<ul>
+<li><code>GET /</code> renders the current counter through the HTML fragment template. <code>GET /counter</code> serves <code>{"value":N}</code> as JSON. <code>HEAD</code> returns the corresponding response metadata.</li>
+<li><code>POST /counter</code> accepts JSON by default or with <code>application/json</code>. The object has one literal field named <code>"value"</code> and a decimal integer from 0 through 9,223,372,036,854,775,807. JSON whitespace is accepted and <code>-0</code> is read as zero. The response uses the canonical decimal spelling. <a href="../../library/encoding/json-codec/index.html">Typed JSON fields</a></li>
+<li>With <code>multipart/form-data</code>, the app accepts one decimal text field named <code>value</code> with one Content-Disposition field and a closing boundary. It admits quoted boundary values. Ambiguous headers or boundaries, extra parts, unrelated fields, and trailing bytes produce a 400 response before SQL runs. <a href="https://www.rfc-editor.org/rfc/rfc7578.html#section-4">Multipart form-data</a></li>
+<li>Each request head is limited to 4,096 bytes, each JSON body to 128 bytes, and each multipart entity to 512 bytes. The transcript is limited to 16,384 bytes. The runner stops after a framing or database failure. An uncertain database outcome returns 503 and consumes the session without retrying. If writing a response fails after a commit, the commit can already have taken effect.</li>
+</ul>
+<p>Build the standalone package, run a transcript, and check the native suite in the <a href="../../17-http-service.html#run-the-scripted-example">web database capstone</a>.</p>
+<p>The source checks bound each request and response span against its supplied buffer and check ownership of the database session. An update returns a reusable database owner only after the provider confirms commit and the owner is idle in autocommit mode. The native fixture checks the rendered HTML, JSON and form updates, rejection without a database change, integer and body limits, and retirement after an uncertain commit. The replay uses the same application sources and pinned providers. <a href="https://github.com/finiteloop/truss/blob/main/programs/web-database/tests/session/main.truss">Native fixture</a></p>
+<p>The handler binds the parsed integer separately from the constant SQL text. The companion <a href="../../examples/web-database/files/live/README.md.html">live acceptance app</a> uses the same media selection, parsing, routing, and response code with TLS 1.3 and PostgreSQL.</p>
+
+
+  </main>
+</div>
+<script src="../../assets/search-index.js"></script>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

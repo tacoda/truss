@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live HTTPS and PostgreSQL counter · Truss</title>
+<link rel="stylesheet" href="../../../../assets/highlight.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../../../../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../../../../about.html">About</a>
+    <a href="../../../../examples/index.html">Examples</a>
+    <a href="../../../../library/index.html">Standard library</a>
+    <a href="../../../../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../../../../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../../../../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../../../../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../../../../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../../../../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../../../../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../../../../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../../../../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../../../../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../../../../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../../../../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../../../../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../../../../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../../../../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../../../../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../../../../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../../../../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../../../../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../../../../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../../../../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../../../../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../../../../about.html" data-page="about.html">About Truss</a></li><li><a href="../../../../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../../../../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../../../../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="live-https-and-postgresql-counter">Live HTTPS and PostgreSQL counter</h1>
+<p>The app serves one HTTP/1.x request per TLS 1.3 connection. It binds an ephemeral IPv4 loopback port and prints the port to stdout. The Darwin and Linux profiles share the request, SQL, and response sources. One TLS reactor holds two peer slots with separate 4,608-byte request buffers, 512-byte reply buffers, and absolute 15-second peer deadlines. Two database workers and two cancellation workers start before the listener opens. Each pair shares a database session lane over separate nonblocking request, reply, and cancellation pipes. The reactor puts each complete database request in the FIFO admission queue and grants the oldest live request to either available worker. A pending request can expire or disconnect before grant. Each job records the original TLS slot and generation. The reactor uses a separate nine-byte worker buffer and sends results only to the matching live peer. Each query worker owns one PostgreSQL pool slot and issues a checked lease for each job. It publishes an optional eight-byte cancellation token in a counted frame before executing the SQL. The reactor forwards a held token only for the detached job and keeps the HTTP loop moving while the cancellation worker connects. After reading the job result, the reactor sends one counted keep or retire decision before it admits another job on that worker's pipe. <a href="../../../../examples/web-database/index.html">Request and response profile</a> · <a href="../../../../examples/web-database/files/live/linux/README.md.html">ARM64 Linux profile</a></p>
+<p>Pass the HTTPS PEM certificate chain and private-key paths as arguments. Supply a private database target on stdin with up to 1684 bytes. Its first six LF-terminated fields are the numeric IPv4 address, decimal port, expected database DNS name, absolute database CA PEM path, database user, and database name. The password occupies the remaining 1 to 256 bytes. It may contain LF.</p>
+<p>The selected PostgreSQL provider negotiates direct TLS 1.3 with <code>postgresql</code> ALPN, verifies the explicit trust root and DNS identity, then authenticates with SCRAM-SHA-256. Reads give zero before the first update. A write binds an <code>int8</code> value separately from the SQL statement. Success requires the returned value, COMMIT completion and the idle status. A confirmed rejection returns 500. A connection lost before the provider learns the outcome returns 503. A successful read or write returns an idle connection in autocommit. Its worker can retain it for the next request. Failed and uncertain operations close their session. <a href="../../../../library/database/postgres/client/macos/index.html">Darwin PostgreSQL provider</a></p>
+<p>After retiring the request's TLS connection, the app attempts one LF-terminated JSON outcome record on stderr. It uses a fixed message, a numeric HTTP status and a boolean for completion of the local TLS send. Completion means TLS accepted all queued reply bytes. A peer closed before producing an HTTP outcome has no record. The record fits in 128 bytes. The log sink uses the selected standard-stream write contract and a returned short write leaves the HTTP result intact. <a href="../../../../library/log/structured/index.html">Structured log format</a> · <a href="../../../../library/log/sink/index.html">Log sink</a></p>
+<p>Run the focused checkout check with the approved Rustls library, the pinned ARM64 PostgreSQL image, and a Python interpreter with TLS 1.3 support. The OpenSSL executable generates the test certificates. The optional last argument selects a staged compiler trial. <code>TRUSS_NATIVE_BOOTSTRAP</code> and <code>TRUSS_NATIVE_SELF_HOSTED</code> select existing compiler binaries. The runner checks the published native lock and verifies both images against it. It audits the three Rustls engine calls and the entropy, pipe, and process bindings in the self-hosted image. <a href="../../../../library/network/tls-stream/engine/backend/index.html">Rustls engine and staging</a></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">TRUSS_RUSTLS_NATIVE_DIR</span><span class="op">=</span>/path/to/approved-darwin-engine <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">TRUSS_TLS_TEST_PYTHON</span><span class="op">=</span>/opt/homebrew/bin/python3 <span class="fu">sh</span> programs/web-database/live/check.sh <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    /opt/homebrew/opt/openssl@3 sha256:5773fe724c49c42a7a9ca70202e11e1dff21fb7235b335a73f39297d200b73a2</span></code></pre></div>
+<p>The tests use PostgreSQL 18.1, a disposable role, a 256-byte password, and separate certificate roots for HTTPS and PostgreSQL. They cover HTML, JSON, HEAD, fragmented multipart, input limits, the maximum signed 64-bit update, app restart, and SIGTERM with an idle TLS client. Stock <code>psql</code> checks the committed value after restart. A deferred trigger checks the 500 and 503 response bodies, database recovery on the next request, and the corresponding structured stderr records. The runner checks bad database name, root and password, exact safe stderr records, and successful service with a read-only stderr descriptor.</p>
+<p>After restart a second authenticated connection reads the committed value while the first holds an incomplete POST. The client reuses the second slot for an incomplete request and checks authenticated EOF on both peers after SIGTERM, listener release, and one stderr record for the completed request.</p>
+<p>An independent PostgreSQL session holds two advisory locks needed by deferred COMMIT triggers. A separate query observes the first blocked COMMIT before the sibling HTTPS connection reads the last committed value. An independent backend observer checks that consecutive healthy requests share the same PostgreSQL session even after switching TLS slots. Closing the blocked TLS peer removes the database waiter within three seconds while both locks remain held. The original backend exits, and later requests complete on another worker session. The fixture starts a second blocked COMMIT on the other lock, sends SIGTERM, and checks authenticated EOF and worker reaping before releasing either lock.</p>
+<p>Qualification uses local loopback, stable fixture files, and the exact native bundle. The reactor observes termination signals between turns and bounds an idle wait to five milliseconds. On SIGTERM it closes HTTPS and spends up to one second draining active jobs so their cancellation workers can reach PostgreSQL before they are reaped. It retains the exact reply slice across a TLS write retry. Process ownership assumes a single-threaded parent at fork and returning counted pipe operations. A peer disconnect or deadline detaches the reply and queues a cancel request for an available token. The cancellation worker sends it on a fresh TLS connection with the database's configured identity and trust. PostgreSQL can complete an operation before cancellation arrives. The original connection determines the outcome. The worker can park it only after successful cleanup and a complete keep frame. The reactor issues keep only for a peer still attached at the result with no cancellation submission. A detached job or an invalid or missing return frame retires the connection. Any cancellation still in flight can target only the retired session. The next job granted to that worker opens a fresh session. The application has two TLS peers and two workers. The offline Truss dispatch cases check two queued requests behind busy workers, FIFO grant, detached and expired tickets, and rejection of a mismatched peer generation.</p>
+
+
+  </main>
+</div>
+<script src="../../../../assets/search-index.js"></script>
+<script src="../../../../assets/site.js"></script>
+</body>
+</html>

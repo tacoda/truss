@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front end · Truss</title>
+<link rel="stylesheet" href="../assets/highlight.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html">Truss <span>Language Manual</span></a>
+  <nav class="topnav">
+    <a href="../about.html">About</a>
+    <a href="../examples/index.html">Examples</a>
+    <a href="../library/index.html">Standard library</a>
+    <a href="../compiler/index.html">Compiler</a>
+    <a href="https://github.com/finiteloop/truss">GitHub ↗</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input id="search" type="search" placeholder="Search the docs…" autocomplete="off">
+    <div id="search-results" class="hidden"></div>
+    <nav class="sidenav">
+<div class="nav-section"><div class="nav-title">Language manual</div><ul>
+<li class="nav-group"><span>I. Getting started</span><ul>
+<li><a href="../01-getting-started.html" data-page="01-getting-started.html">1. Install and run Truss</a></li>
+<li><a href="../02-binary-frame.html" data-page="02-binary-frame.html">2. Project — Check a binary frame</a></li>
+</ul></li>
+<li class="nav-group"><span>II. The core language</span><ul>
+<li><a href="../03-values-and-control-flow.html" data-page="03-values-and-control-flow.html">3. Values, functions, and control flow</a></li>
+<li><a href="../04-records-and-enums.html" data-page="04-records-and-enums.html">4. Records, enums, and matching</a></li>
+<li><a href="../05-ownership-and-borrowing.html" data-page="05-ownership-and-borrowing.html">5. Ownership, borrowing, and slices</a></li>
+<li><a href="../06-errors-and-cleanup.html" data-page="06-errors-and-cleanup.html">6. Errors and cleanup</a></li>
+</ul></li>
+<li class="nav-group"><span>III. Packages and guarantees</span><ul>
+<li><a href="../07-packages-and-providers.html" data-page="07-packages-and-providers.html">7. Packages, imports, and providers</a></li>
+<li><a href="../08-effects-and-host-interfaces.html" data-page="08-effects-and-host-interfaces.html">8. Effects and host interfaces</a></li>
+<li><a href="../09-writing-contracts.html" data-page="09-writing-contracts.html">9. Writing contracts</a></li>
+<li><a href="../10-proving-a-contract.html" data-page="10-proving-a-contract.html">10. Proving a contract</a></li>
+<li><a href="../11-generics-storage-collections.html" data-page="11-generics-storage-collections.html">11. Generics, storage, and collections</a></li>
+<li><a href="../12-testing.html" data-page="12-testing.html">12. Testing Truss programs</a></li>
+<li><a href="../13-reusing-proofs.html" data-page="13-reusing-proofs.html">13. Reusing proofs and checking executables</a></li>
+</ul></li>
+<li class="nav-group"><span>IV. Building real programs</span><ul>
+<li><a href="../14-bytes-text-streams.html" data-page="14-bytes-text-streams.html">14. Bytes, text, and streams</a></li>
+<li><a href="../15-directory-manifest.html" data-page="15-directory-manifest.html">15. Project — Build a directory manifest</a></li>
+<li><a href="../16-concurrency.html" data-page="16-concurrency.html">16. Concurrent programs</a></li>
+<li><a href="../17-http-service.html" data-page="17-http-service.html">17. Capstone — Build a web database service</a></li>
+</ul></li>
+<li class="nav-group"><span>Reference</span><ul>
+<li><a href="../reference-language.html" data-page="reference-language.html">Language syntax and built-ins</a></li>
+<li><a href="../reference-toolchain.html" data-page="reference-toolchain.html">Toolchain, packages, and evidence</a></li>
+<li><a href="../compatibility.html" data-page="compatibility.html">Truss compatibility</a></li>
+<li><a href="../reference-library.html" data-page="reference-library.html">Standard library and toolchain limits</a></li>
+</ul></li>
+</ul></div>
+<div class="nav-section"><div class="nav-title">More</div><ul><li><a href="../about.html" data-page="about.html">About Truss</a></li><li><a href="../examples/index.html" data-page="examples/index.html">Example programs</a></li><li><a href="../library/index.html" data-page="library/index.html">Standard library</a></li><li><a href="../compiler/index.html" data-page="compiler/index.html">Compiler docs</a></li></ul></div>
+    </nav>
+  </aside>
+  <main class="content">
+<h1 id="front-end">Front end</h1>
+<h2 id="from-source-to-typed-core">From source to typed core</h2>
+<p>The bootstrap parser builds source trees using explicit jobs and result stacks. Elaboration resolves source names and types to numeric identities, concrete signatures, and layouts. Core validation checks initialized places, control flow, call layouts, and effects before source proof checking. The native lowering consumes the checked program. <a href="../bootstrap/src/parser/machine.rs.html">Rust parser</a> · <a href="../bootstrap/src/elaborate.rs.html#L678">Elaboration</a> · <a href="../bootstrap/src/core_validate.rs.html#L18">Core validation</a></p>
+<p>The self-hosted parser emits typed instruction records alongside signature, layout, and source-position tables. The core validator checks frame slots, stack effects, label destinations, return widths, and call signatures. Ownership checks track moves, loans, and resources through returning paths. Proof checking runs with resolved types and source positions in scope. <a href="../compiler/parse.truss.html#L1709">Compilation attempt</a> · <a href="../compiler/typed_core.truss.html">Typed core</a> · <a href="../compiler/ownership.truss.html">Ownership checks</a></p>
+<h2 id="parser-continuations">Parser continuations</h2>
+<p>Both parsers use heap-backed worklists for ordinary executable nesting. The Rust parser carries typed jobs for expressions, types, and blocks. The self-hosted compiler uses a linked frame chain for executable expressions, blocks, and calls, with separate machines for constant expressions, concrete types, and generic-body syntax. Nested invocations grow scratch workspaces. Proof nesting and search have their own checking policy. <a href="../bootstrap/src/parser/machine.rs.html">Rust jobs</a> · <a href="../compiler/parser_machine.truss.html">Self-hosted executable machine</a> · <a href="../compiler/proof-checker.html">Proof checker</a></p>
+<h3 id="address-domains">Address domains</h3>
+<p>The self-hosted parser keeps header addresses, action tags, frame offsets, and arena extents in separate catalogs. The header includes the package and proof context and each parsing driver's state. Its addresses are unique below <code>PARSER_FUNCTION_BASE</code>. Declaration tables have runtime capacities. Payload families can overlay words, so a frame field is meaningful only in the active family that initialized it. <a href="../compiler/parser_state.truss.html">Parser header</a> · <a href="../compiler/parser_actions.truss.html">Action tags</a> · <a href="../compiler/parser_frames.truss.html">Frame fields</a> · <a href="../compiler/parser_workspace.truss.html#L4">Workspace layout</a></p>
+<h3 id="frame-header-and-action-set">Frame header and action set</h3>
+<p>Each executable frame occupies <code>PM_FRAME_WORDS</code> words and has room for the call-loan rows. The previous-frame field is zero at the root and otherwise names a live parent. The count is exact, the action belongs to the declared expression, block, or call family, and the reserved word is zero. <code>pm_action_group</code> admits declared tag ranges and leaves gaps invalid. <code>pm_push</code> validates the action and exact count before allocating. <code>pm_child</code> validates both actions, and <code>pm_tail</code> validates its replacement. The caller supplies a live current frame for child and tail transitions. <a href="../compiler/parser_frames.truss.html#L7">Frame width and fields</a> · <a href="../compiler/parser_machine.truss.html#L7">Action validation</a></p>
+<h3 id="entry-suspension-and-completion">Entry, suspension, and completion</h3>
+<ol type="1">
+<li><code>pm_push</code> allocates a zeroed frame at the scratch cursor, records its parent, and makes it current. Existing frames and tables keep their addresses throughout the attempt.</li>
+<li>The entry action initializes every field its continuation will read. It can reserve extra scratch above its frame, such as the seen-field set for a record literal.</li>
+<li><code>pm_child</code> records the parent's next action before pushing the child above the parent's extra scratch. The parent resumes after the child completes.</li>
+<li><code>pm_finish</code> releases scratch from the child's frame start, restores the parent, and publishes the result type or status through <code>PM_VALUE</code>. The parent frame, its loans, and its extra scratch stay live. The parent reads <code>PM_VALUE</code> before scheduling another child. A non-slice result clears the view origin.</li>
+<li><code>pm_tail</code> replaces the current action in place and keeps its extra scratch. A change of family initializes every field required by the new continuation before suspension. Finishing the parent releases its frame and remaining extras in last-in, first-out order. Frame addresses stay within their parser machine.</li>
+</ol>
+<p><code>pm_run</code> saves the enclosing frame and scratch checkpoint and starts an isolated root chain. It restores those two values on success and failure. Other mutations remain in place, including changes to captures, locals, the token cursor, and emitted code. A failed step abandons the attempt, including when a child push fails after changing the parent action. Resuming a different grammar path from that checkpoint would consume partially changed semantic state. Only a dedicated capacity error requests a fresh attempt. <a href="../compiler/parser_machine.truss.html#L34">Machine and restoration</a> · <a href="../compiler/parser_workspace.truss.html#L289">Scratch allocator</a> · <a href="../compiler/parse.truss.html#L1579">Retry driver</a></p>
+<h3 id="captures-ownership-and-evaluation-order">Captures, ownership, and evaluation order</h3>
+<table>
+<thead>
+<tr>
+<th>Action family</th>
+<th>State and sequencing across children</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary and postfix expressions</td>
+<td>Save source and emission positions for contextual literals. Retain the receiver capture and its previous value while evaluating the index.</td>
+</tr>
+<tr>
+<td>Calls</td>
+<td>Retain the signature, argument cursor, pending-owner state, and earlier argument loans during left-to-right evaluation. Restore earlier capture values in reverse argument order when the call completes.</td>
+</tr>
+<tr>
+<td>Borrow ranges</td>
+<td>Keep the owner captured through both range bounds and restore the capture after the closing bracket.</td>
+</tr>
+<tr>
+<td>Record and variant literals</td>
+<td>Keep initialized values, seen fields where applicable, and the enclosing pending-owner flag. An owned partial literal cannot be abandoned by an early exit.</td>
+</tr>
+<tr>
+<td>Assignment</td>
+<td>Retain the destination and its capture across index and value evaluation. Emit the bounds guard before the value child and restore the original capture on completion.</td>
+</tr>
+<tr>
+<td>Blocks and matches</td>
+<td>Keep local and cleanup checkpoints, branch result types, arm bindings, and seen variants.</td>
+</tr>
+<tr>
+<td>Storage initialization</td>
+<td>Require a free reservation and hold a fresh exclusive reservation while evaluating the value.</td>
+</tr>
+<tr>
+<td>Channel sends</td>
+<td>Check that the captured endpoint is still valid after evaluating the payload.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="regression-boundary">Regression boundary</h3>
+<p>The protocol tests cover the frame and header schemas, declared and reserved tags, invalid frame widths, retention of parent loans and scratch, and restoration on nested success and failure. Deep-source tests exercise parser, elaboration, and lowering together. <a href="../bootstrap/tests/stage_one/parser_protocol.rs.html">Protocol regression</a> · <a href="../bootstrap/tests/scalability.rs.html#L117">Deep source regression</a></p>
+<h2 id="capacity-and-allocation">Capacity and allocation</h2>
+<p>The self-hosted lexer counts tokens to size the token workspace. Parser table offsets and capacities come from a runtime plan. The driver discards the attempt on a dedicated table-exhaustion status, doubles the indicated plan entry, allocates fresh storage, reloads metadata, and retries. Syntax, type, ownership, and proof failures return through their own diagnostics. Checked size arithmetic and fallible allocation guard the major source, parser, proof, and native buffers. The Rust bootstrap uses fallible reservations for major buffers. Ordinary Rust allocation for boxed syntax, strings, and some worklists can still terminate the process on memory exhaustion. <a href="../compiler/package_tokens.truss.html#L165">Token counting</a> · <a href="../compiler/parser_workspace.truss.html#L21">Workspace plan and growth</a> · <a href="../compiler/workspace.truss.html">Typed workspace allocation</a> · <a href="../bootstrap/src/artifact.rs.html#L67">Rust artifact reservation</a></p>
+<p>The workspace plan's checked word extent applies to parser storage. Native emission has separate bounds. AArch64 uses bounded branch displacements, Darwin Mach-O checks the width of its file-offset fields, and Linux ELF checks image extents. The static amd64 writer also caps text and thunk bytes below the signed <code>rel32</code> range. A failed size or allocation check in emission prevents publication of a partial executable. <a href="../compiler/encode.truss.html#L1178">AArch64 branches</a> · <a href="../compiler/macho.truss.html#L8">Mach-O limits</a> · <a href="../compiler/elf.truss.html#L10">ARM64 ELF sizing</a> · <a href="../compiler/elf_amd64.truss.html#L4">amd64 ELF sizing</a> · <a href="../compiler/native-code.html">Native code</a></p>
+<p>The bootstrap's amd64 emitter uses a heap-backed worklist for nested expressions, blocks, and calls. Specialized storage and host operations retain a nesting limit, and inline literals have a separate size limit. Source parsing and proof checking have separate resource policies. <a href="../bootstrap/src/amd64_codegen/lowering.rs.html">amd64 lowering</a> · <a href="../bootstrap/src/amd64_codegen.rs.html#L24">Bootstrap amd64 limits</a></p>
+<h2 id="generic-specialization">Generic specialization</h2>
+<p>An instance is identified by its resolved template and concrete type arguments. Package scope and the selected binding distinguish otherwise identical templates or layouts. Elaboration substitutes the concrete types, checks the instantiated signature and contracts, and uses the resolved layouts in calls. Named layouts resolve over dependency worklists, and concrete layout properties are computed from the children. <a href="../bootstrap/src/elaborate.rs.html">Rust elaboration</a> · <a href="../compiler/generic_functions.truss.html">Self-hosted generic functions</a> · <a href="../compiler/concrete_layout_worklist.truss.html">Concrete layouts</a></p>
+<p>The parameter-flow graph tracks dependencies between generic parameters and marks edges that grow a type. Expansion checks changed discovery frontiers for strongly connected components. A growing edge within such a component implies an expanding cycle and is rejected. Repeated instances on an unchanged graph reuse its validation. <a href="../compiler/generic_expansion.truss.html">Generic expansion</a></p>
+<h2 id="typed-storage-and-ownership-facts">Typed storage and ownership facts</h2>
+<p>The initialized extent describes the live prefix of a typed allocation. An append adds the element at the next index. Popping or transferring a resource element moves its owner. The checker tracks backing identity independently of contents and initialized length. Zero-capacity storage has no backing. Moving an owner retains its contents version. A transfer records the source window and destination offset. A write creates a new version for the affected storage, and <code>old</code> selects the entry version.</p>
+<p>Proofs of sequence equality can compose bounded chains of prefix facts whose extents and premises cover the current path. A record-field observation identifies the backing version, absolute element index, and field. A subview contributes its base offset. After a write, the checker can follow the earlier version for a disjoint point, including a point that the program has not yet read. Replay checks those structural relationships along with the affine certificates. <a href="../bootstrap/src/proof_sequence.rs.html">Bootstrap sequence checker</a> · <a href="../compiler/package_proof_affine_record_writes.truss.html">Self-hosted record writes</a> · <a href="../bootstrap/tests/stage_one/sequence_frame.rs.html">Sequence frame regressions</a></p>
+
+
+  </main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
