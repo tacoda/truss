@@ -1,0 +1,9 @@
+<!-- source: library/text/format/package.tests (main) -->
+
+```text
+rendering run tracked
+rendering-replay at tests/rendering replay
+framing run tracked
+framing-replay at tests/framing replay
+reject-frame reject proof.assertion
+```

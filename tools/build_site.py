@@ -127,11 +127,24 @@ def site_path_for_dir(repo_path):
 
 # ---------------------------------------------------------------- link rewrite
 
-def rewrite_links(md_text, base_dir):
+def md_variant(site_html_path):
+    """Markdown twin of a generated HTML page."""
+    if site_html_path.endswith(".html"):
+        return site_html_path[:-5] + ".md"
+    return site_html_path + ".md"
+
+
+def rewrite_links(md_text, base_dir, md=False):
     """Rewrite markdown link targets to {{SITE}}/... tokens or GitHub URLs.
 
-    Returns (text, set_of_repo_paths_referenced)."""
+    With md=True, in-site links point at the markdown twins (.md) instead of
+    the HTML pages. Returns (text, set_of_repo_paths_referenced)."""
     referenced = set()
+
+    def site_link(sp, anchor):
+        if md:
+            sp = md_variant(sp)
+        return f"]({{{{SITE}}}}/{sp}{anchor})"
 
     def repl(m):
         target = m.group(1) + m.group(2)
@@ -150,11 +163,11 @@ def rewrite_links(md_text, base_dir):
             return f"]({GITHUB}/{kind}/{MAIN}/{repo_rel}{anchor})"
         sp = site_path_for_md(repo_rel)
         if sp:
-            return f"]({{{{SITE}}}}/{sp}{anchor})"
+            return site_link(sp, anchor)
         if os.path.splitext(repo_rel)[1] in LEXERS:
-            return f"]({{{{SITE}}}}/{site_path_for_file(repo_rel)}{anchor})"
+            return site_link(site_path_for_file(repo_rel), anchor)
         if repo_rel in DIR_PAGES:
-            return f"]({{{{SITE}}}}/{site_path_for_dir(repo_rel)}{anchor})"
+            return site_link(site_path_for_dir(repo_rel), anchor)
         kind = "tree" if path.endswith("/") else "blob"
         return f"]({GITHUB}/{kind}/{MAIN}/{repo_rel}{anchor})"
 
@@ -181,6 +194,7 @@ PAGE_TMPL = """<!DOCTYPE html>
     <a href="{p}examples/index.html">Examples</a>
     <a href="{p}library/index.html">Standard library</a>
     <a href="{p}compiler/index.html">Compiler</a>
+    <a href="{p}agents.html">Agents</a>
     <a href="{GITHUB}">GitHub ↗</a>
   </nav>
 </header>
@@ -290,8 +304,11 @@ def main():
     global SOURCE_FILES, DIR_PAGES, titles, titles_by_site
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=".")
+    ap.add_argument("--base-url", default="",
+                    help="Absolute base URL for llms.txt links (default: relative links)")
     args = ap.parse_args()
     out = os.path.abspath(args.out)
+    base_url = args.base_url.rstrip("/") + "/" if args.base_url else ""
     os.makedirs(os.path.join(out, "assets"), exist_ok=True)
 
     # 1. collect markdown sources from main
@@ -321,17 +338,23 @@ def main():
     DIR_PAGES.add("docs")
     DIR_PAGES = {d for d in DIR_PAGES if d.split("/")[0] in ("library", "programs", "docs")}
 
-    # 3. render markdown pages (links still contain {{SITE}} tokens)
+    # 3. render markdown pages (links still contain {{SITE}} tokens);
+    #    each page also gets a markdown twin for agent consumption
     search_index = []
     for f in md_files:
         sp = site_path_for_md(f)
         if not sp:
             continue
         text, _ = rewrite_links(contents[f], os.path.dirname(f))
+        text_md, _ = rewrite_links(contents[f], os.path.dirname(f), md=True)
         frag = pandoc_fragment(text)
         title = first_heading(contents[f]) or os.path.basename(f)
         titles_by_site[sp] = title
         render_page(out, sp, title, frag)
+        md_path = os.path.join(out, md_variant(sp))
+        os.makedirs(os.path.dirname(md_path) or out, exist_ok=True)
+        with open(md_path, "w") as fh:
+            fh.write(f"<!-- source: {f} (main) -->\n\n" + text_md.replace("{{SITE}}/", "../" * md_variant(sp).count("/")))
         stripped = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", frag)).strip()
         search_index.append({"t": title, "u": sp, "d": stripped[:400]})
 
@@ -372,6 +395,11 @@ def main():
         page_body = SOURCE_TMPL.format(breadcrumb=breadcrumb, gh_url=f"{GITHUB}/blob/{MAIN}/{r}",
                                        fname=esc(os.path.basename(r)), code=code)
         render_page(out, sp, f"{os.path.basename(r)} · {r}", page_body)
+        # markdown twin: the raw source, consumable directly by agents
+        md_path = os.path.join(out, md_variant(sp))
+        os.makedirs(os.path.dirname(md_path) or out, exist_ok=True)
+        with open(md_path, "w") as fh:
+            fh.write(f"<!-- source: {r} (main) -->\n\n```{lexer}\n{body}```\n")
 
     # 7. directory index pages for dirs that have no README page of their own
     rendered = {site_path_for_md(f) for f in md_files}
@@ -406,6 +434,18 @@ def main():
                 + (f'<h2>Pages</h2><ul>{items}</ul>' if items else "")
                 + (f'<h2>Subdirectories</h2><ul>{subitems}</ul>' if subitems else ""))
         render_page(out, sp, d, body)
+        md_lines = [f"# `{d}/`", "", f"View on GitHub: {GITHUB}/tree/{MAIN}/{d}", ""]
+        if kids:
+            md_lines.append("## Pages")
+            md_lines += [f"- [{os.path.basename(k)}]({os.path.relpath(md_variant(k), os.path.dirname(md_variant(sp)) or '.')})"
+                         for k in sorted(kids)]
+        if subs:
+            md_lines.append("## Subdirectories")
+            md_lines += [f"- [{s}/]({os.path.relpath(md_variant(site_path_for_dir(d + '/' + s)), os.path.dirname(md_variant(sp)) or '.')})"
+                         for s in sorted(subs)]
+        md_path = os.path.join(out, md_variant(sp))
+        with open(md_path, "w") as fh:
+            fh.write("\n".join(md_lines) + "\n")
 
     # 8. examples landing page
     cards = []
@@ -422,6 +462,62 @@ def main():
     render_page(out, "examples/index.html", "Example programs", body)
     search_index.append({"t": "Example programs", "u": "examples/index.html",
                          "d": "Example Truss projects: " + ", ".join(EXAMPLES)})
+    md_path = os.path.join(out, "examples/index.md")
+    with open(md_path, "w") as fh:
+        fh.write("# Example programs\n\n" + "\n".join(
+            f"- [{t}]({prog}/index.md)" for prog, t in
+            [(p, (first_heading(contents[f'programs/{p}/README.md']) if f'programs/{p}/README.md' in contents else p))
+             for p in EXAMPLES]) + "\n")
+
+    # 8.5 agents view: agents.md/agents.html + llms.txt index
+    agents_md = """# Agents: consuming this site as markdown
+
+Every HTML page on this site has a markdown twin: replace the `.html`
+extension with `.md` (directory pages use `index.md`). Markdown twins of
+source files contain the raw file contents in a fenced code block.
+
+- [llms.txt]({{SITE}}/llms.txt) — machine-readable index of this site (llms.txt format)
+- [Language manual]({{SITE}}/index.md)
+- [Example programs]({{SITE}}/examples/index.md)
+- [Standard library]({{SITE}}/library/index.md)
+- [Compiler docs]({{SITE}}/compiler/index.md)
+"""
+    frag = pandoc_fragment(agents_md)
+    render_page(out, "agents.html", "Agents: markdown view", frag)
+    with open(os.path.join(out, "agents.html")) as fh:
+        doc = fh.read()
+    with open(os.path.join(out, "agents.html"), "w") as fh:
+        fh.write(doc.replace("{{SITE}}/", ""))  # agents.html lives at the root
+    with open(os.path.join(out, "agents.md"), "w") as fh:
+        fh.write(agents_md.replace("{{SITE}}/", ""))
+    search_index.append({"t": "Agents: markdown view", "u": "agents.html",
+                         "d": "Consume this site as markdown: every page has a .md twin; see llms.txt."})
+
+    llms = ["# Truss Language Manual", "",
+            "> Truss is a systems programming language designed for agent-written software. "
+            "Functions declare what they return, what state they can change, and what callers "
+            "must establish; the build checks those promises. This site is the language manual, "
+            "example programs, standard library docs, and compiler docs.", "",
+            "## Language manual"]
+    for _, chs in MANUAL_SECTIONS:
+        for c in chs:
+            f = f"{LANG_DIR}/{c}.md"
+            t = first_heading(contents[f])
+            llms.append(f"- [{t}]({base_url}{c}.md)")
+    llms += ["", "## Reference"]
+    for c in ["reference-language", "reference-toolchain", "compatibility", "reference-library"]:
+        f = f"{LANG_DIR}/{c}.md"
+        llms.append(f"- [{first_heading(contents[f])}]({base_url}{c}.md)")
+    llms += ["", "## More",
+             f"- [About Truss]({base_url}about.md)",
+             f"- [Example programs]({base_url}examples/index.md)",
+             f"- [Standard library]({base_url}library/index.md)",
+             f"- [Compiler docs]({base_url}compiler/index.md)",
+             f"- [Agents: markdown view of this site]({base_url}agents.md)", "",
+             "## Optional",
+             f"- Source files linked from the docs, e.g. [frame-check main.truss]({base_url}examples/frame-check/files/main.truss.md)"]
+    with open(os.path.join(out, "llms.txt"), "w") as fh:
+        fh.write("\n".join(llms) + "\n")
 
     # 9. search index and syntax-highlight theme
     with open(os.path.join(out, "assets/search-index.js"), "w") as fh:

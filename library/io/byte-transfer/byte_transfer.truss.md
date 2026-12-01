@@ -1,0 +1,15 @@
+<!-- source: library/io/byte-transfer/byte_transfer.truss (main) -->
+
+```rust
+contract ByteTransfer {
+    // The offered bytes occupy [first, end). Only acknowledged progress
+    // advances the cursor, even when an adapter reports an invalid count.
+    function acknowledge_prefix(
+        first: UnsignedWord, end: UnsignedWord, count: UnsignedWord, progress: Bool,
+    ) -> UnsignedWord
+        ensures if progress and first < end and count > 0 and count <= end - first {
+            result == first + count and result <= end
+        } else { result == first }
+        terminates
+}
+```

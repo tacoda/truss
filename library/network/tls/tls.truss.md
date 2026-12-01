@@ -1,0 +1,38 @@
+<!-- source: library/network/tls/tls.truss (main) -->
+
+```rust
+enum TlsConnect {
+    TlsEstablished, TlsInvalidEndpoint, TlsPeerRejected, TlsConnectTimedOut, TlsConnectFailed(UInt32),
+}
+
+enum TlsTransferStatus { TlsProgress, TlsPeerClosed, TlsTransferTimedOut, TlsTransferFailed }
+record TlsTransfer { status: TlsTransferStatus, count: UInt64, error: UInt32 }
+enum TlsHttpProtocol { TlsHttpUnavailable, TlsHttpNoAlpn, TlsHttpOne, TlsHttpTwo }
+
+contract Tls {
+    opaque resource type Stream
+
+    // The peer is both the transport destination and reference identity.
+    // An empty trust path selects the system provider's default roots.
+    function connect(peer: &Slice<UInt8>, port: UInt16, trust_path: &Slice<UInt8>, timeout_ms: UInt32) -> Stream
+        effects { host_io, read(peer), read(trust_path) }
+    // Offer both HTTP protocols. A peer that omits ALPN remains usable for HTTP/1.x.
+    function connect_http(peer: &Slice<UInt8>, port: UInt16, trust_path: &Slice<UInt8>, timeout_ms: UInt32) -> Stream
+        effects { host_io, read(peer), read(trust_path) }
+    // Report the authenticated outcome of connect_http. Other owners report unavailable.
+    function application_protocol(stream: &Stream) -> TlsHttpProtocol effects { read(stream) } terminates
+    function connect_status(stream: &Stream) -> TlsConnect effects { read(stream) } terminates
+
+    // Deadlines are absolute readings in monotonic nanoseconds. A successful
+    // transfer can be short. Only an established stream permits transfer.
+    // An unsuccessful send retires the connection to end any pending retry.
+    function send_until(stream: &mutable Stream, input: &Slice<UInt8>, deadline: UInt64) -> TlsTransfer
+        effects { host_io, read(stream), write(stream), read(input) }
+        ensures result.count <= input.len
+    function receive_until(stream: &mutable Stream, output: &mutable Slice<UInt8>, deadline: UInt64) -> TlsTransfer
+        effects { host_io, read(stream), write(stream), write(output) }
+        ensures result.count <= output.len
+
+    function close(stream: Stream) -> () effects { host_io }
+}
+```

@@ -1,0 +1,42 @@
+# Truss Language Manual
+
+> Truss is a systems programming language designed for agent-written software. Functions declare what they return, what state they can change, and what callers must establish; the build checks those promises. This site is the language manual, example programs, standard library docs, and compiler docs.
+
+## Language manual
+- [1. Install and run Truss](01-getting-started.md)
+- [2. Project — Check a binary frame](02-binary-frame.md)
+- [3. Values, functions, and control flow](03-values-and-control-flow.md)
+- [4. Records, enums, and matching](04-records-and-enums.md)
+- [5. Ownership, borrowing, and slices](05-ownership-and-borrowing.md)
+- [6. Errors and cleanup](06-errors-and-cleanup.md)
+- [7. Packages, imports, and providers](07-packages-and-providers.md)
+- [8. Effects and host interfaces](08-effects-and-host-interfaces.md)
+- [9. Writing contracts](09-writing-contracts.md)
+- [10. Proving a contract](10-proving-a-contract.md)
+- [11. Generics, storage, and collections](11-generics-storage-collections.md)
+- [12. Testing Truss programs](12-testing.md)
+- [13. Reusing proofs and checking executables](13-reusing-proofs.md)
+- [14. Bytes, text, and streams](14-bytes-text-streams.md)
+- [15. Project — Build a directory manifest](15-directory-manifest.md)
+- [16. Concurrent programs](16-concurrency.md)
+- [17. Capstone — Build a web database service](17-http-service.md)
+- [Language syntax and built-ins](reference-language.md)
+- [Toolchain, packages, and evidence](reference-toolchain.md)
+- [Truss compatibility](compatibility.md)
+- [Standard library and toolchain limits](reference-library.md)
+
+## Reference
+- [Language syntax and built-ins](reference-language.md)
+- [Toolchain, packages, and evidence](reference-toolchain.md)
+- [Truss compatibility](compatibility.md)
+- [Standard library and toolchain limits](reference-library.md)
+
+## More
+- [About Truss](about.md)
+- [Example programs](examples/index.md)
+- [Standard library](library/index.md)
+- [Compiler docs](compiler/index.md)
+- [Agents: markdown view of this site](agents.md)
+
+## Optional
+- Source files linked from the docs, e.g. [frame-check main.truss](examples/frame-check/files/main.truss.md)

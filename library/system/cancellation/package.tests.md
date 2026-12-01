@@ -1,0 +1,7 @@
+<!-- source: library/system/cancellation/package.tests (main) -->
+
+```text
+sequence run tracked
+sequence-replay at tests/sequence replay
+false-repeat reject proof.assertion
+```

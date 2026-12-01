@@ -1,0 +1,8 @@
+<!-- source: library/database/package.tests (main) -->
+
+```text
+sqlite-shared-lifecycle at sqlite/darwin/tests/shared-sql with sql/tests/driver run tracked
+sqlite-shared-lifecycle-replay at sqlite/darwin/tests/shared-sql with sql/tests/driver replay
+sqlite-file-lifecycle at sqlite/darwin/tests/file-sql with sql/tests/driver run
+sqlite-file-lifecycle-replay at sqlite/darwin/tests/file-sql with sql/tests/driver replay
+```

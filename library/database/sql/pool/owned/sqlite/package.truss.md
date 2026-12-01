@@ -1,0 +1,9 @@
+<!-- source: library/database/sql/pool/owned/sqlite/package.truss (main) -->
+
+```rust
+package "truss/database/sql/pool/owned/sqlite" {
+    variant "aarch64-apple-darwin" path "macos"
+    variant "aarch64-unknown-linux-gnu" path "linux"
+    variant "x86_64-unknown-linux-gnu" path "linux"
+}
+```

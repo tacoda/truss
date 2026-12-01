@@ -1,0 +1,10 @@
+<!-- source: programs/http-client/package.tests (main) -->
+
+```text
+head-window at tests/head-window with . check
+reference-identity with . check
+head-assembly at tests/head-assembly with . check
+two-messages at tests/two-messages with . check
+body-handoff at tests/body-handoff with . check
+fixed-response with . check
+```

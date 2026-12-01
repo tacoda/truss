@@ -1,0 +1,9 @@
+<!-- source: library/io/stream/native/system/package.truss (main) -->
+
+```rust
+package "truss/io/stream/native/system" {
+    variant "aarch64-apple-darwin" path "macos"
+    variant "aarch64-unknown-linux-gnu" path "linux"
+    variant "x86_64-unknown-linux-gnu" path "linux"
+}
+```

@@ -1,0 +1,17 @@
+<!-- source: library/encoding/streaming-utf8/README.md (main) -->
+
+# Streaming UTF-8
+
+Recognize strict UTF-8 across arbitrary input offers, including splits inside a scalar. Keep the returned cursor between offers. At EOF, a pending continuation means the stream ended inside a scalar. A malformed result reports how many bytes were examined, including the rejected byte.
+
+## Contract guarantees
+
+Each byte transition establishes its exact classification and next cursor, including the special continuation ranges needed to exclude overlong forms, surrogates, and code points above U+10FFFF. A malformed byte resets the cursor. An empty offer leaves it intact. The work bound is one transition per examined byte plus one unit per offer, including empty offers.
+
+The checked partition fixture proves that complete ordered offer schedules over the same bytes give the same final cursor and first malformed offset in its state fold. Native cases compare the fold to `accept_chunk`. The universal proof connecting the shipping chunk loop to that fold remains open.
+
+[Contract](../../../library/encoding/streaming-utf8/streaming_utf8.truss.md) · [Partition proof](https://github.com/finiteloop/truss/blob/main/library/encoding/streaming-utf8/tests/partition/partition.truss) · [Native comparison](https://github.com/finiteloop/truss/blob/main/library/encoding/streaming-utf8/tests/partition/main.truss)
+
+```sh
+truss test library/encoding/streaming-utf8
+```

@@ -1,0 +1,9 @@
+<!-- source: library/archive/zip/extract/system/package.truss (main) -->
+
+```rust
+package "truss/archive/zip/extract/system" {
+    variant "aarch64-apple-darwin" path "macos"
+    variant "aarch64-unknown-linux-gnu" path "linux"
+    variant "x86_64-unknown-linux-gnu" path "linux"
+}
+```

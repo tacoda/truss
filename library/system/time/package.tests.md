@@ -1,0 +1,8 @@
+<!-- source: library/system/time/package.tests (main) -->
+
+```text
+boundaries run tracked
+caller run tracked
+caller-replay at tests/caller replay
+false-expiry reject proof.assertion
+```

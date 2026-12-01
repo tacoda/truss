@@ -1,0 +1,13 @@
+<!-- source: library/collections/scalar-keys/scalar_keys.truss (main) -->
+
+```rust
+contract ScalarKeys {
+    function equal<Key: Integer>(first: Key, second: Key) -> Bool
+        ensures if result { first == second } else { first != second }
+        terminates
+
+    function hash<Key: UnsignedInteger>(key: Key) -> UInt64
+        ensures result == key
+        terminates
+}
+```

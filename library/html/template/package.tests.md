@@ -1,0 +1,8 @@
+<!-- source: library/html/template/package.tests (main) -->
+
+```text
+render run tracked
+render-replay at tests/render replay
+reject-context run tracked
+reject-escaping reject proof.assertion
+```

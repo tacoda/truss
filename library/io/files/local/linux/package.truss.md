@@ -1,0 +1,9 @@
+<!-- source: library/io/files/local/linux/package.truss (main) -->
+
+```rust
+package "truss/io/files/local" {
+    requires Files from "truss/io/files" version "1.0.0"
+    requires Bytes from "truss/memory/bytes" version "1.0.0"
+    bind Bytes to provider "truss/memory/bytes/inline" version "1.0.0"
+}
+```

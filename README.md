@@ -15,6 +15,8 @@ Requires `pandoc` and Python 3 (standard library only). From this branch:
 
 ```sh
 python3 tools/build_site.py
+# optional: absolute links in llms.txt
+python3 tools/build_site.py --base-url https://finiteloop.github.io/truss/
 ```
 
 The script reads sources from `main` via `git show` and writes the site into
@@ -24,6 +26,14 @@ the repository root. Serve it locally with:
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
+
+## Agents view
+
+Every HTML page has a markdown twin — replace `.html` with `.md`
+(directory pages use `index.md`). Source-file pages have raw-source
+`.md` twins (e.g. `examples/frame-check/files/main.truss.md`). The site
+root also serves `llms.txt` (llms.txt index of the manual) and
+`agents.html` / `agents.md` explaining the markdown view.
 
 ## Layout
 

@@ -1,0 +1,10 @@
+<!-- source: library/database/postgres/scram/package.tests (main) -->
+
+```text
+mechanisms run tracked
+server-first run tracked
+server-final run tracked
+server-first-replay at tests/server-first replay
+server-final-replay at tests/server-final replay
+wrong-verifier-width reject proof.call-precondition
+```

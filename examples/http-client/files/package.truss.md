@@ -1,0 +1,30 @@
+<!-- source: programs/http-client/package.truss (main) -->
+
+```rust
+package "http-client" {
+    requires HttpClient from "truss/network/http/client/http-one" version "1.0.0"
+    bind HttpClient to provider "truss/network/http/client/http-one/http-one-client" version "1.0.0"
+    requires HttpExchange from "truss/network/http/client" version "1.0.0"
+    bind HttpExchange to provider "truss/network/http/client/native" version "1.0.0"
+    requires HttpClientExchange from "truss/network/http/client/exchange" version "1.0.0"
+    bind HttpClientExchange to provider "truss/network/http/client/exchange/tcp" version "1.0.0"
+    requires Tcp from "truss/network/tcp" version "1.0.0"
+    bind Tcp to provider "truss/network/tcp/system" version "1.0.0"
+    requires HttpsClient from "truss/network/http/client/https" version "1.0.0"
+    bind HttpsClient to provider "truss/network/http/client/https/tcp" version "1.0.0"
+    requires IpAddress from "truss/network/ip-address" version "1.0.0"
+    bind IpAddress to provider "truss/network/ip-address/inline" version "1.0.0"
+    requires Dns from "truss/network/dns" version "1.0.0"
+    bind Dns to provider "truss/network/dns/system" version "1.0.0"
+    requires BufferedBytes from "truss/io/buffered-bytes" version "1.0.0"
+    bind BufferedBytes to provider "truss/io/buffered-bytes/inline" version "1.0.0"
+    requires Clock from "truss/system/clock" version "1.0.0"
+    bind Clock to provider "truss/system/clock/system" version "1.0.0"
+    requires Process from "truss/system/process" version "1.0.0"
+    bind Process to provider "truss/system/process/system" version "1.0.0"
+    requires Files from "truss/io/files" version "1.0.0"
+    bind Files to provider "truss/io/files/local" version "1.0.0"
+    requires Bytes from "truss/memory/bytes" version "1.0.0"
+    bind Bytes to provider "truss/memory/bytes/inline" version "1.0.0"
+}
+```

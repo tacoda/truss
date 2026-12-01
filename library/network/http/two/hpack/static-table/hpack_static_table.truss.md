@@ -1,0 +1,22 @@
+<!-- source: library/network/http/two/hpack/static-table/hpack_static_table.truss (main) -->
+
+```rust
+const HPACK_STATIC_COUNT: UInt64 = 61
+
+record StaticFieldSpan { name_end: UnsignedWord, end: UnsignedWord }
+enum StaticFieldResult { StaticFieldReady(StaticFieldSpan), InvalidStaticIndex, StaticFieldLimit }
+
+contract HpackStaticTable {
+    // Copy the indexed name followed by its value. Index 1 names the first
+    // entry. Both failure outcomes leave the supplied byte view intact.
+    function write_field(index: UInt64, output: &mutable Slice<UInt8>) -> StaticFieldResult
+        effects { write(output) }
+        ensures match result {
+            StaticFieldReady(span) => index > 0 and index <= HPACK_STATIC_COUNT
+                and span.name_end > 0 and span.name_end <= span.end and span.end <= output.len,
+            InvalidStaticIndex => (index == 0 or index > HPACK_STATIC_COUNT) and unchanged(output),
+            StaticFieldLimit => index > 0 and index <= HPACK_STATIC_COUNT and unchanged(output),
+        }
+        terminates
+}
+```

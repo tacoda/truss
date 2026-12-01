@@ -1,0 +1,10 @@
+<!-- source: library/compress/zlib/reader/package.tests (main) -->
+
+```text
+publication run tracked
+publication-replay at tests/publication replay
+reject-count reject proof.assertion
+dictionary run tracked
+dictionary-replay at tests/dictionary replay
+reject-dictionary-count reject proof.assertion
+```
