@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fold/equal-results.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fold/equal-results.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record Pair { first: UInt64, second: UInt64 }

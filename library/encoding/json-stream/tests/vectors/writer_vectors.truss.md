@@ -1,4 +1,4 @@
-<!-- source: library/encoding/json-stream/tests/vectors/writer_vectors.truss (main) -->
+<!-- source: library/encoding/json-stream/tests/vectors/writer_vectors.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function drain_chunk(scratch: &Slice<UInt8>, window: &mutable R.JsonWriteWindow, output: &mutable Slice<UInt8>)

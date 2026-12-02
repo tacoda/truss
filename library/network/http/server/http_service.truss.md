@@ -1,4 +1,4 @@
-<!-- source: library/network/http/server/http_service.truss (main) -->
+<!-- source: library/network/http/server/http_service.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const HTTP_SERVICE_WORK_BYTES: UnsignedWord = 508754

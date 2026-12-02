@@ -1,4 +1,4 @@
-<!-- source: library/text/unicode/case/casing.truss (main) -->
+<!-- source: library/text/unicode/case/casing.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum CaseDirection { Lowercase, Uppercase }

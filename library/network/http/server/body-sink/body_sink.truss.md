@@ -1,4 +1,4 @@
-<!-- source: library/network/http/server/body-sink/body_sink.truss (main) -->
+<!-- source: library/network/http/server/body-sink/body_sink.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record HttpBodyWindow { first: UnsignedWord, last: UnsignedWord, wire: UnsignedWord }

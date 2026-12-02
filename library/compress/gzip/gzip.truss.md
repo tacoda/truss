@@ -1,4 +1,4 @@
-<!-- source: library/compress/gzip/gzip.truss (main) -->
+<!-- source: library/compress/gzip/gzip.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record GzipExtent { consumed: UnsignedWord, written: UnsignedWord }

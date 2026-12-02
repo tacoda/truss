@@ -1,4 +1,4 @@
-<!-- source: library/network/url/url.truss (main) -->
+<!-- source: library/network/url/url.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record DecodedUnit { decoded: Bool, malformed: Bool, next: UnsignedWord, value: UInt8 }

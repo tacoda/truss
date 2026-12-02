@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/check-head-assembly.py (main) -->
+<!-- source: programs/http-client/tests/check-head-assembly.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 #!/usr/bin/env python3

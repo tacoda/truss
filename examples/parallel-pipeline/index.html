@@ -66,16 +66,18 @@
 <p>A producer sends owned byte buffers to a scoped worker through a bounded channel. The worker transforms each buffer in place and sends it back on a second channel. The program runs two cases on arm64 macOS.</p>
 <p>In the first case, the input queue holds two 4 KiB frames. A third send gets its buffer back unchanged. The worker forwards the first transformed frame and returns the second in its task result when the output queue is full. The parent checks all bytes of both outputs against a sequential calculation and releases both buffers.</p>
 <p>In the second case, the parent requests cancellation before publishing a frame. The worker checks the token after receiving the frame and returns the same buffer without transforming it. The parent joins the worker, checks the returned bytes, and reclaims both channels. The worker uses a bounded polling loop and reports failure if it spends that budget before a frame arrives.</p>
-<p>From the repository root, run the package with the installed Truss toolchain.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run programs/parallel-pipeline</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check programs/parallel-pipeline <span class="at">--replay-only</span></span></code></pre></div>
+<p>From the repository root on ARM64 macOS, build with the installed Truss toolchain to retain a proof receipt. Run the workspace executable, then replay the receipt.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build programs/parallel-pipeline</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">programs/parallel-pipeline/build/aarch64-apple-darwin/workspace/parallel-pipeline</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check programs/parallel-pipeline <span class="at">--replay-only</span></span></code></pre></div>
 <p>A successful run prints one line and exits with status 0. Statuses 1 and 2 indicate channel allocation failure, 3 indicates input staging failure, 4 indicates thread creation failure, 5 indicates failure to publish the cancellation frame, and 6 indicates an unexpected result. The cancellation run adds 10 to those statuses.</p>
 <p>The compiler checks that each path consumes or transfers its live owners and that a rejected send returns the buffer with its bytes unchanged. The frame routines have checked termination claims and verify bounds on every read and write. The byte comparison and work scheduling are exercised by the executable. <a href="../../16-concurrency.html">Scoped tasks and channels</a></p>
 <p>After building with the self-hosted compiler, use the bootstrap to check compiler lowering of the linked channel operations and the thread start and join calls. The channel checks cover the typed payload copies, publication order, allocation and reclamation. The checks assume live descriptors and valid stack operands at each operation entry. <a href="../../compiler/native-verification.html#scoped-concurrency">Channel operations and linked checks</a></p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bootstrap/target/release/truss</span> verify programs/parallel-pipeline <span class="at">--host</span> <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">--image</span> programs/parallel-pipeline/build/aarch64-apple-darwin/parallel-pipeline</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss-bootstrap</span> verify programs/parallel-pipeline <span class="at">--host</span> <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">--image</span> programs/parallel-pipeline/build/aarch64-apple-darwin/workspace/parallel-pipeline</span></code></pre></div>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="../../assets/search-index.js"></script>

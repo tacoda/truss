@@ -1,4 +1,4 @@
-<!-- source: library/database/sqlite/system/macos/tests/file-sql/main.truss (main) -->
+<!-- source: library/database/sqlite/system/macos/tests/file-sql/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function read_counter(connection: DB.Connection, expected: Int64, failure: UInt8)

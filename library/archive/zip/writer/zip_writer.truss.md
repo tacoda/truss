@@ -1,4 +1,4 @@
-<!-- source: library/archive/zip/writer/zip_writer.truss (main) -->
+<!-- source: library/archive/zip/writer/zip_writer.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const ZIP_WRITER_MAX_FILES: UnsignedWord = 256

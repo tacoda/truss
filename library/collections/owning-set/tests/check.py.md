@@ -1,4 +1,4 @@
-<!-- source: library/collections/owning-set/tests/check.py (main) -->
+<!-- source: library/collections/owning-set/tests/check.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 """Publish and relink the owning set with both statically selected key laws."""

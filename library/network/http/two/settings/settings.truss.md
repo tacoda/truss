@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/settings/settings.truss (main) -->
+<!-- source: library/network/http/two/settings/settings.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const MAX_INITIAL_WINDOW: UInt32 = 2147483647

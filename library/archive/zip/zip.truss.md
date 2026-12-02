@@ -1,4 +1,4 @@
-<!-- source: library/archive/zip/zip.truss (main) -->
+<!-- source: library/archive/zip/zip.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record ZipCursor { start: UnsignedWord, at: UnsignedWord, end: UnsignedWord, remaining: UInt16 }

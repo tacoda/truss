@@ -1,4 +1,4 @@
-<!-- source: programs/frame-check/packages/net/alternate-frame-length/1.0.0/alternate.truss (main) -->
+<!-- source: programs/frame-check/packages/net/alternate-frame-length/1.0.0/alternate.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 implementation Alternate of FrameLength {

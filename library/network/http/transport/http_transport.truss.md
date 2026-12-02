@@ -1,4 +1,4 @@
-<!-- source: library/network/http/transport/http_transport.truss (main) -->
+<!-- source: library/network/http/transport/http_transport.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum ResponseOutcome { ResponseWaiting, ResponseHeadLimit, ResponseInvalid, ResponseBodyLimit, ResponseInformational, ResponseReady }

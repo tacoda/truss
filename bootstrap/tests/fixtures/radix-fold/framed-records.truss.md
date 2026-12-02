@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fold/framed-records.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fold/framed-records.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const DECIMAL_BYTES: UInt64 = 20

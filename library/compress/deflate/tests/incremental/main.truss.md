@@ -1,4 +1,4 @@
-<!-- source: library/compress/deflate/tests/incremental/main.truss (main) -->
+<!-- source: library/compress/deflate/tests/incremental/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function same_chunk(actual: &Slice<UInt8>, expected: &Slice<UInt8>) -> Bool

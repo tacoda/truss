@@ -198,6 +198,7 @@ target      = name | qualified</code></pre>
 <p><code>check-caller</code> checks source. <code>check-provider</code> and <code>check-linked-providers</code> check already-built images under their selected scope. With <code>link-providers</code> or <code>check-linked-providers</code>, <code>--function &lt;name&gt; --probe-package &lt;package&gt; --probe-image &lt;image&gt;</code> adds a bounded probe and compares the named function and its Truss callees to that probe. Select either <code>--stdout-control &lt;name&gt;</code> for named hosted control checks or <code>--stdout-return-frames &lt;name&gt;</code> to include return-frame checks for that scope. Frame checks depend on an aligned, nonwrapping stack, callee preservation where unchecked and the reported adapter premises. <a href="../13-reusing-proofs.html">Command sequence</a> · <a href="../reference-toolchain.html#provider-evidence-commands">Command arguments</a> · <a href="../bootstrap/src/native_stdout.rs.html">Hosted control checker</a> · <a href="../bootstrap/src/native_return_frame.rs.html">Return-frame checker</a></p>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="../assets/search-index.js"></script>

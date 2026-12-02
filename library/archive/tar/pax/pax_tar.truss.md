@@ -1,4 +1,4 @@
-<!-- source: library/archive/tar/pax/pax_tar.truss (main) -->
+<!-- source: library/archive/tar/pax/pax_tar.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const PAX_METADATA_BYTES: UnsignedWord = 16384

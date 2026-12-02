@@ -148,9 +148,10 @@ function main() -&gt; UInt8 effects { host_io } {
 </tbody>
 </table>
 <p>Sending and receiving return promptly on full and empty queues. The program chooses whether to retry, return backpressure to a producer, or stop. Channel creation and reclamation use <code>host_io</code>. The worker can send, receive, and publish close flags within its restricted effects.</p>
-<p>Run the parallel pipeline to see both backpressure and cancellation with move-only values.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> run programs/parallel-pipeline</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check programs/parallel-pipeline <span class="at">--replay-only</span></span></code></pre></div>
+<p>Build the parallel pipeline to retain its proof receipt. Run the workspace executable to see both backpressure and cancellation with move-only values, then replay the receipt.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> build programs/parallel-pipeline</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">programs/parallel-pipeline/build/aarch64-apple-darwin/workspace/parallel-pipeline</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">truss</span> check programs/parallel-pipeline <span class="at">--replay-only</span></span></code></pre></div>
 <pre class="text"><code>parallel pipeline verified both frames, backpressure, and cancellation</code></pre>
 <p>The pipeline passes byte regions through two channels. The parent fills the two-slot input queue and gets its third buffer back unchanged. The worker consumes the first two buffers and transforms each in place. The one-slot output queue takes the first buffer, and the worker returns the second in its join result. The parent checks both results and releases both regions.</p>
 <p>In the cancellation case, the parent publishes cancellation before sending a frame. The worker checks the token after receiving the frame and returns the region unchanged. Its deferred <code>close_sender</code> runs on every exit. The parent closes its input sender, joins the task, drains outstanding messages, and reclaims the queues. The worker has a bounded polling loop and can report that it ran out of polls. The source checks ownership and preservation on rejected sends. The executable exercises both scenarios and compares the resulting bytes with their expected values. <a href="examples/parallel-pipeline/index.html">Pipeline source and checks</a></p>
@@ -195,7 +196,8 @@ function main() -&gt; UInt8 effects { host_io } {
 <hr />
 <p>← <a href="15-directory-manifest.html">Project — Build a directory manifest</a> · <a href="index.html">Contents</a> · <a href="17-http-service.html">Capstone — Build a web database service</a> →</p>
 
-<nav class="prevnext"><a class="prev" href="15-directory-manifest.html">← 15. Project — Build a directory manifest</a><a class="next" href="17-http-service.html">17. Capstone — Build a web database service →</a></nav>
+
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer><nav class="prevnext"><a class="prev" href="15-directory-manifest.html">← 15. Project — Build a directory manifest</a><a class="next" href="17-http-service.html">17. Capstone — Build a web database service →</a></nav>
   </main>
 </div>
 <script src="assets/search-index.js"></script>

@@ -1,4 +1,4 @@
-<!-- source: library/database/postgres/scram-auth/postgres_scram_auth.truss (main) -->
+<!-- source: library/database/postgres/scram-auth/postgres_scram_auth.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const SCRAM_AUTH_KEY_BYTES: UnsignedWord = 32

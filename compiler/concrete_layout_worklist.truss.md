@@ -1,4 +1,4 @@
-<!-- source: compiler/concrete_layout_worklist.truss (main) -->
+<!-- source: compiler/concrete_layout_worklist.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // Copyright Bret Taylor

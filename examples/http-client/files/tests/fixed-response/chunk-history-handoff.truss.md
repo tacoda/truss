@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/fixed-response/chunk-history-handoff.truss (main) -->
+<!-- source: programs/http-client/tests/fixed-response/chunk-history-handoff.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function follow_captured_wire(window: &Slice<UInt8>, wire: &Slice<UInt8>, start: UnsignedWord,

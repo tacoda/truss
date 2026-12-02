@@ -1,4 +1,4 @@
-<!-- source: library/network/http/server/static-files/static_path.truss (main) -->
+<!-- source: library/network/http/server/static-files/static_path.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum StaticTarget { StaticPath(UnsignedWord), StaticRoot, StaticTargetInvalid, StaticTargetTooLong }

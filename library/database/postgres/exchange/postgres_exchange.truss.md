@@ -1,4 +1,4 @@
-<!-- source: library/database/postgres/exchange/postgres_exchange.truss (main) -->
+<!-- source: library/database/postgres/exchange/postgres_exchange.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const EXCHANGE_AWAIT_PARSE: UInt8 = 0

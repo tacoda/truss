@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/hpack/representation/README.md (main) -->
+<!-- source: library/network/http/two/hpack/representation/README.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # HPACK header-block instructions
 

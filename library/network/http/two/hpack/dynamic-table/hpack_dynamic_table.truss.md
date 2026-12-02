@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/hpack/dynamic-table/hpack_dynamic_table.truss (main) -->
+<!-- source: library/network/http/two/hpack/dynamic-table/hpack_dynamic_table.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const HPACK_DYNAMIC_FIRST: UInt64 = 62

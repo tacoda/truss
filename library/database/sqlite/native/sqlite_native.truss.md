@@ -1,4 +1,4 @@
-<!-- source: library/database/sqlite/native/sqlite_native.truss (main) -->
+<!-- source: library/database/sqlite/native/sqlite_native.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 contract SqliteNative {

@@ -1,4 +1,4 @@
-<!-- source: library/encoding/streaming-utf8/streaming_utf8.truss (main) -->
+<!-- source: library/encoding/streaming-utf8/streaming_utf8.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record Utf8Cursor { remaining: UInt8, lower: UInt8, upper: UInt8 }

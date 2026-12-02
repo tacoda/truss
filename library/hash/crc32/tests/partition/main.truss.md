@@ -1,4 +1,4 @@
-<!-- source: library/hash/crc32/tests/partition/main.truss (main) -->
+<!-- source: library/hash/crc32/tests/partition/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // This fixture compiles alongside the exact core staged from the locked provider

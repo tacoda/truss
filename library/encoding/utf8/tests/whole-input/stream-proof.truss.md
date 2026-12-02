@@ -1,4 +1,4 @@
-<!-- source: library/encoding/utf8/tests/whole-input/stream-proof.truss (main) -->
+<!-- source: library/encoding/utf8/tests/whole-input/stream-proof.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // The same continuation primitive used by accept accepts every byte in a

@@ -1,4 +1,4 @@
-<!-- source: library/network/http/client/exchange/http_client_exchange.truss (main) -->
+<!-- source: library/network/http/client/exchange/http_client_exchange.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum ClientExchangeScheme { ExchangeCleartext, ExchangeSecure }

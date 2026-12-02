@@ -1,4 +1,4 @@
-<!-- source: programs/web-database/request.truss (main) -->
+<!-- source: programs/web-database/request.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const COUNTER_HEAD_LIMIT: UnsignedWord = 4096

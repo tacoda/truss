@@ -1,4 +1,4 @@
-<!-- source: library/collections/deque/tests/wrapped/main.truss (main) -->
+<!-- source: library/collections/deque/tests/wrapped/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function word_is(answer: Option<UInt64>, expected: UInt64) -> Bool {

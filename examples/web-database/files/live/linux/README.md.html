@@ -75,6 +75,7 @@
 <p>The runner uses cached ARM64 PostgreSQL and test-runner images with pulls disabled. It creates separate certificates for HTTPS and PostgreSQL and runs both programs in the PostgreSQL container's isolated loopback namespace through the pinned loader. The tests cover the HTTPS routes, fragmented input, limits, database rejection, confirmed and interrupted COMMIT failures, restart, independent progress with a stalled HTTPS request or blocked COMMIT, cancellation after an abrupt peer close, reuse of the same idle PostgreSQL PID across TLS slots, retirement of the canceled backend, two-peer shutdown, and structured stderr outcomes. Stock <code>psql</code> checks the committed value after restart. Set <code>TRUSS_DOCKER_CONTEXT</code> to select a local Docker context.</p>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="../../../../../assets/search-index.js"></script>

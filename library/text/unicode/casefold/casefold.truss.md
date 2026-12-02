@@ -1,4 +1,4 @@
-<!-- source: library/text/unicode/casefold/casefold.truss (main) -->
+<!-- source: library/text/unicode/casefold/casefold.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record FoldedScalars { count: UInt8, first: UInt32, second: UInt32, third: UInt32 }

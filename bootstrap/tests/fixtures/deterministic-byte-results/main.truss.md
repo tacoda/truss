@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/deterministic-byte-results/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/deterministic-byte-results/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function equal_observations(left: &Slice<UInt8>, right: &Slice<UInt8>, count: UnsignedWord, offset: UnsignedWord)

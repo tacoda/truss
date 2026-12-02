@@ -1,4 +1,4 @@
-<!-- source: docs/language/04-records-and-enums.md (main) -->
+<!-- source: docs/language/04-records-and-enums.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # 4. Records, enums, and matching
 

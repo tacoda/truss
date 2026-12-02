@@ -1,4 +1,4 @@
-<!-- source: library/text/utf8-string/utf8_string.truss (main) -->
+<!-- source: library/text/utf8-string/utf8_string.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum TextCreate { TextCreated(Text, UnsignedWord), TextMalformed(UnsignedWord), TextAllocationFailed }

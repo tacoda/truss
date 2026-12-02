@@ -1,4 +1,4 @@
-<!-- source: library/database/postgres/client/macos/darwin_postgres.truss (main) -->
+<!-- source: library/database/postgres/client/macos/darwin_postgres.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 implementation ProtectedPostgres of Sql {

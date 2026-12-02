@@ -1,4 +1,4 @@
-<!-- source: library/html/template/inline/inline_html_template.truss (main) -->
+<!-- source: library/html/template/inline/inline_html_template.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 implementation InlineHtmlTemplate of HtmlTemplate {

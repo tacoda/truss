@@ -1,4 +1,4 @@
-<!-- source: library/io/file-publication/file_publication.truss (main) -->
+<!-- source: library/io/file-publication/file_publication.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum PublicationResult { Published, PublicationUnavailable, PublicationCleanupFailed }

@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/byte-pattern-conflict/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/byte-pattern-conflict/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function first_line_endpoints_agree(input: &Slice<UInt8>, left: UnsignedWord, right: UnsignedWord)

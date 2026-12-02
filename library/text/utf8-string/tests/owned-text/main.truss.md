@@ -1,4 +1,4 @@
-<!-- source: library/text/utf8-string/tests/owned-text/main.truss (main) -->
+<!-- source: library/text/utf8-string/tests/owned-text/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function invalid_at(input: &Slice<UInt8>, expected: UnsignedWord) -> Bool

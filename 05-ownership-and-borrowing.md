@@ -1,4 +1,4 @@
-<!-- source: docs/language/05-ownership-and-borrowing.md (main) -->
+<!-- source: docs/language/05-ownership-and-borrowing.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # 5. Ownership, borrowing, and slices
 

@@ -1,4 +1,4 @@
-<!-- source: docs/language/06-errors-and-cleanup.md (main) -->
+<!-- source: docs/language/06-errors-and-cleanup.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # 6. Errors and cleanup
 

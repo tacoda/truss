@@ -1,4 +1,4 @@
-<!-- source: library/encoding/json/tests/document-history/main.truss (main) -->
+<!-- source: library/encoding/json/tests/document-history/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function checked_document(input: &Slice<UInt8>, stack: &mutable Slice<UInt8>)

@@ -1,4 +1,4 @@
-<!-- source: library/archive/path/archive_path.truss (main) -->
+<!-- source: library/archive/path/archive_path.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const ARCHIVE_PATH_BYTES: UnsignedWord = 4096

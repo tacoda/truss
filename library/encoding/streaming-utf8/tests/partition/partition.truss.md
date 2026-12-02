@@ -1,4 +1,4 @@
-<!-- source: library/encoding/streaming-utf8/tests/partition/partition.truss (main) -->
+<!-- source: library/encoding/streaming-utf8/tests/partition/partition.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const REMAINING: UInt64 = 0

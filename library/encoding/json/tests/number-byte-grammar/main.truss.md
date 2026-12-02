@@ -1,4 +1,4 @@
-<!-- source: library/encoding/json/tests/number-byte-grammar/main.truss (main) -->
+<!-- source: library/encoding/json/tests/number-byte-grammar/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function checked_integer(input: &Slice<UInt8>, first: UnsignedWord, sample: UnsignedWord)

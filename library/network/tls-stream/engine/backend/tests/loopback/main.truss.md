@@ -1,4 +1,4 @@
-<!-- source: library/network/tls-stream/engine/backend/tests/loopback/main.truss (main) -->
+<!-- source: library/network/tls-stream/engine/backend/tests/loopback/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function open(role: C.TlsEngineProfile, alpn: C.TlsEngineAlpn, first: &Slice<UInt8>, second: &Slice<UInt8>) -> T.Session

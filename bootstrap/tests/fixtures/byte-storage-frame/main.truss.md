@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/byte-storage-frame/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/byte-storage-frame/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function copy_prefix(owner: Storage<UInt8>, input: &Slice<UInt8>, length: UInt64) -> Storage<UInt8>

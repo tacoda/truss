@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/element-permutation/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/element-permutation/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record Entry { offset: UInt64, length: UInt16, tag: UInt8 }

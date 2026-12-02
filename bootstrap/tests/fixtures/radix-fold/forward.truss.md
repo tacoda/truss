@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fold/forward.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fold/forward.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function append_decimal(digits: &mutable Slice<UInt8>, start: UInt64, end: UInt64, prior: UInt64) -> ()

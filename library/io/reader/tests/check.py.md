@@ -1,4 +1,4 @@
-<!-- source: library/io/reader/tests/check.py (main) -->
+<!-- source: library/io/reader/tests/check.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 """Check one frame parser's caller receipt and native behavior across Reader bindings."""

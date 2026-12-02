@@ -1,4 +1,4 @@
-<!-- source: library/io/files/files.truss (main) -->
+<!-- source: library/io/files/files.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum FileTransfer { Progress(UnsignedWord), EndOfInput, Interrupted, Failed(UInt32) }

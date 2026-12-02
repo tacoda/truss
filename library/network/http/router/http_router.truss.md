@@ -1,4 +1,4 @@
-<!-- source: library/network/http/router/http_router.truss (main) -->
+<!-- source: library/network/http/router/http_router.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const ROUTE_GET: UInt8 = 1

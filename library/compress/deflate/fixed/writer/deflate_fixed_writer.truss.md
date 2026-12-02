@@ -1,4 +1,4 @@
-<!-- source: library/compress/deflate/fixed/writer/deflate_fixed_writer.truss (main) -->
+<!-- source: library/compress/deflate/fixed/writer/deflate_fixed_writer.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const DEFLATE_FIXED_CHUNK_LIMIT: UnsignedWord = 65535

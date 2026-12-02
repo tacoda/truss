@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/head-assembly/main.truss (main) -->
+<!-- source: programs/http-client/tests/head-assembly/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record AppendedOffer { count: UnsignedWord, carry: UInt8, ready: Bool }

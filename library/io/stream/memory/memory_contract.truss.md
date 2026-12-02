@@ -1,4 +1,4 @@
-<!-- source: library/io/stream/memory/memory_contract.truss (main) -->
+<!-- source: library/io/stream/memory/memory_contract.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum MemoryStep { Copied(UnsignedWord), ReachedEnd, EmptyOffer, InvalidOffset }

@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256/tests/erased-stream/main.truss (main) -->
+<!-- source: library/crypto/sha256/tests/erased-stream/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function exercise(first: &Slice<UInt8>, next: &Slice<UInt8>, last: &Slice<UInt8>, empty: &Slice<UInt8>,

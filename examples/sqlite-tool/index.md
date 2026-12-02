@@ -1,4 +1,4 @@
-<!-- source: programs/sqlite-tool/README.md (main) -->
+<!-- source: programs/sqlite-tool/README.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # SQLite key-value tool
 

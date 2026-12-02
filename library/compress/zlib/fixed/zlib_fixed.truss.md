@@ -1,4 +1,4 @@
-<!-- source: library/compress/zlib/fixed/zlib_fixed.truss (main) -->
+<!-- source: library/compress/zlib/fixed/zlib_fixed.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum ZlibFixedWrite { ZlibFixedEncoded(UnsignedWord), ZlibFixedScratchLimit, ZlibFixedNoSpace }

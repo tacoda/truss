@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/fixed-response/contiguous-composition.truss (main) -->
+<!-- source: programs/http-client/tests/fixed-response/contiguous-composition.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // Coordinates from read_contiguous_body under full writes. EOF denotes the

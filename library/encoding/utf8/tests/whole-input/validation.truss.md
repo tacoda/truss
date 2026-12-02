@@ -1,4 +1,4 @@
-<!-- source: library/encoding/utf8/tests/whole-input/validation.truss (main) -->
+<!-- source: library/encoding/utf8/tests/whole-input/validation.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function extend_valid_prefix(input: &Slice<UInt8>, start: UnsignedWord, end: UnsignedWord)

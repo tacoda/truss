@@ -253,6 +253,21 @@ html, body {
 .prevnext a:hover { background: var(--accent-soft); }
 .prevnext .next { margin-left: auto; }
 
+/* ---------- footer ---------- */
+.site-footer {
+  margin-top: 40px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.site-footer code {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   #nav-toggle { display: block; }

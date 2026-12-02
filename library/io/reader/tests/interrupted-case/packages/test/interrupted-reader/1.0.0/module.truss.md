@@ -1,4 +1,4 @@
-<!-- source: library/io/reader/tests/interrupted-case/packages/test/interrupted-reader/1.0.0/module.truss (main) -->
+<!-- source: library/io/reader/tests/interrupted-case/packages/test/interrupted-reader/1.0.0/module.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // Fixture: deliver one verified byte and then interrupt the next attempt.

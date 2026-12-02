@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/nested-result-proof/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/nested-result-proof/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum ReadFault { Truncated(UInt64), Interrupted, Failure(UInt64, UInt64) }

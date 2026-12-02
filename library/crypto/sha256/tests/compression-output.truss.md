@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256/tests/compression-output.truss (main) -->
+<!-- source: library/crypto/sha256/tests/compression-output.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // The maintainer check supplies the hash-pinned compressor and the checked

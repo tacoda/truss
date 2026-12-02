@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/flow-control/flow_control.truss (main) -->
+<!-- source: library/network/http/two/flow-control/flow_control.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const MAX_FLOW_WINDOW: UInt32 = 2147483647

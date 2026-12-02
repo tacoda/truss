@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/byte-input-requirement/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/byte-input-requirement/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function prefix_of_equal(source: &Slice<UInt8>, offset: UInt64, pattern: &Slice<UInt8>) -> UInt64

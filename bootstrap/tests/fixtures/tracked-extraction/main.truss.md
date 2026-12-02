@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/tracked-extraction/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/tracked-extraction/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function extract_tracked(values: &mutable Slice<UInt8>, keys: &mutable Slice<UInt64>, tracked: UInt64)

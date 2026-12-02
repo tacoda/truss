@@ -1,4 +1,4 @@
-<!-- source: programs/web-database/tests/session/main.truss (main) -->
+<!-- source: programs/web-database/tests/session/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function expected_exchange(connection: DB.Connection, input: &Slice<UInt8>, status: UInt16,

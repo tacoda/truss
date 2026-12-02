@@ -1,4 +1,4 @@
-<!-- source: library/io/files/tests/check.py (main) -->
+<!-- source: library/io/files/tests/check.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 """Exercise Files write reports under host descriptor faults, limits, and source mutations."""

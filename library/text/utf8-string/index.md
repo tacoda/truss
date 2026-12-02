@@ -1,4 +1,4 @@
-<!-- source: library/text/utf8-string/README.md (main) -->
+<!-- source: library/text/utf8-string/README.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # Owned UTF-8 strings
 

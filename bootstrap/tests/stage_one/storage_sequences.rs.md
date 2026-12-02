@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/stage_one/storage_sequences.rs (main) -->
+<!-- source: bootstrap/tests/stage_one/storage_sequences.rs · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 use super::*;

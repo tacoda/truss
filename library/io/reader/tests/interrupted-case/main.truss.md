@@ -1,4 +1,4 @@
-<!-- source: library/io/reader/tests/interrupted-case/main.truss (main) -->
+<!-- source: library/io/reader/tests/interrupted-case/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function main() -> UInt8 effects { host_io } {

@@ -1,4 +1,4 @@
-<!-- source: library/text/unicode/normalization/tools/generate.py (main) -->
+<!-- source: library/text/unicode/normalization/tools/generate.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 """Regenerate Truss normalization tables and binary references from pinned UCD files."""

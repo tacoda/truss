@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256/tests/chain-codec.truss (main) -->
+<!-- source: library/crypto/sha256/tests/chain-codec.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function encode_word_byte_0(output: &mutable Slice<UInt8>, word: UInt64, prior: UInt64) -> UInt64

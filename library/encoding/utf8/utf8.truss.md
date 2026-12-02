@@ -1,4 +1,4 @@
-<!-- source: library/encoding/utf8/utf8.truss (main) -->
+<!-- source: library/encoding/utf8/utf8.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record Utf8Step { valid: Bool, next: UnsignedWord, scalar: UInt32 }

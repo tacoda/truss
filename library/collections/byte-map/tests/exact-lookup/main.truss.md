@@ -1,4 +1,4 @@
-<!-- source: library/collections/byte-map/tests/exact-lookup/main.truss (main) -->
+<!-- source: library/collections/byte-map/tests/exact-lookup/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function check_lookup(rows: &Slice<M.ByteRow>, arena: &Slice<UInt8>, key: &Slice<UInt8>)

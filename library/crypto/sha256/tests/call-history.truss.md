@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256/tests/call-history.truss (main) -->
+<!-- source: library/crypto/sha256/tests/call-history.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // These independent runners call the staged, hash-pinned update body.

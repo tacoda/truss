@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/byte-storage-append/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/byte-storage-append/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function append_byte(owner: Storage<UInt8>, byte: UInt8) -> Storage<UInt8>

@@ -66,6 +66,9 @@
 <p>Every HTML page on this site has a markdown twin: replace the <code>.html</code> extension with <code>.md</code> (directory pages use <code>index.md</code>). Markdown twins of source files contain the raw file contents in a fenced code block.</p>
 <ul>
 <li><a href="llms.txt">llms.txt</a> — machine-readable index of this site (llms.txt format)</li>
+</ul>
+<p>Every page footer shows the <code>main</code> commit the site was built from, and each markdown twin carries it in a <code>&lt;!-- built from main @ … --&gt;</code> comment.</p>
+<ul>
 <li><a href="index.md">Language manual</a></li>
 <li><a href="examples/index.md">Example programs</a></li>
 <li><a href="library/index.md">Standard library</a></li>
@@ -73,6 +76,7 @@
 </ul>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="assets/search-index.js"></script>

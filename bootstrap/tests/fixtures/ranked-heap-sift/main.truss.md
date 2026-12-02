@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/ranked-heap-sift/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/ranked-heap-sift/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function continue_left(keys: &mutable Slice<UInt64>, values: &mutable Slice<UInt8>,

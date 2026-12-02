@@ -1,4 +1,4 @@
-<!-- source: library/collections/deque/tests/forged-count/main.truss (main) -->
+<!-- source: library/collections/deque/tests/forged-count/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function main() -> UInt8 imports D = Deque {

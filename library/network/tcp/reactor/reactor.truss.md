@@ -1,4 +1,4 @@
-<!-- source: library/network/tcp/reactor/reactor.truss (main) -->
+<!-- source: library/network/tcp/reactor/reactor.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record ReactorAddress { first: UInt8, second: UInt8, third: UInt8, fourth: UInt8 }

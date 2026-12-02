@@ -1,4 +1,4 @@
-<!-- source: library/database/postgres/scram/postgres_scram.truss (main) -->
+<!-- source: library/database/postgres/scram/postgres_scram.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const SCRAM_SHA256_VERIFIER_BYTES: UnsignedWord = 44

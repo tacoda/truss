@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/fingerprint-windows/independent.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/fingerprint-windows/independent.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record HashPair { left: UInt64, right: UInt64 }

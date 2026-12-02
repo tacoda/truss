@@ -1,4 +1,4 @@
-<!-- source: programs/service-daemon/linux/check.sh (main) -->
+<!-- source: programs/service-daemon/linux/check.sh · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```bash
 #!/bin/sh

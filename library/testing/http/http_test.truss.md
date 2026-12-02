@@ -1,4 +1,4 @@
-<!-- source: library/testing/http/http_test.truss (main) -->
+<!-- source: library/testing/http/http_test.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record RequestSpan {

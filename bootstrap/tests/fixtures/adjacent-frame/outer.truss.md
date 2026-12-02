@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/adjacent-frame/outer.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/adjacent-frame/outer.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // A zero result denotes a completely ordered extent. A nonzero result is

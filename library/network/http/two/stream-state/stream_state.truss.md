@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/stream-state/stream_state.truss (main) -->
+<!-- source: library/network/http/two/stream-state/stream_state.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const STREAM_STATE_MAX_ID: UInt32 = 2147483647

@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/fixed-response/chunk-follow-receives.truss (main) -->
+<!-- source: programs/http-client/tests/fixed-response/chunk-follow-receives.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record ClientReceivedHead { consumed: UnsignedWord, delivered: UnsignedWord, offers: UnsignedWord, complete: Bool }

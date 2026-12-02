@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/server/send/server_send.truss (main) -->
+<!-- source: library/network/http/two/server/send/server_send.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const SEND_HEADERS_PENDING: UInt8 = 0

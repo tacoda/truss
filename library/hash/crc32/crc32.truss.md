@@ -1,4 +1,4 @@
-<!-- source: library/hash/crc32/crc32.truss (main) -->
+<!-- source: library/hash/crc32/crc32.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum Crc32Polynomial { Crc32Ieee, Crc32Castagnoli }

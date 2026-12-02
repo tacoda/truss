@@ -1,4 +1,4 @@
-<!-- source: library/network/tls-stream/engine/backend/rustls/native/src/session.rs (main) -->
+<!-- source: library/network/tls-stream/engine/backend/rustls/native/src/session.rs · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // Copyright Bret Taylor

@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/word-count-probe/stamp.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/word-count-probe/stamp.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function stamp(buckets: Storage<UInt64>, home: UInt64, vacant: UInt64, value: UInt64) -> Storage<UInt64>

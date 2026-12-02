@@ -1,4 +1,4 @@
-<!-- source: library/crypto/pbkdf2-sha256/pbkdf2_sha256.truss (main) -->
+<!-- source: library/crypto/pbkdf2-sha256/pbkdf2_sha256.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const PBKDF2_SHA256_BLOCK_BYTES: UnsignedWord = 32

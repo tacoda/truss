@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fold/hex-parser-client.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fold/hex-parser-client.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function matches(input: &Slice<UInt8>, expected: UInt64) -> Bool

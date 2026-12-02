@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256/tests/call-history-transport.truss (main) -->
+<!-- source: library/crypto/sha256/tests/call-history-transport.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // The first offer commits only its own bytes. The later message is a separate

@@ -1,4 +1,4 @@
-<!-- source: library/memory/owned-buffer/tests/ranges/main.truss (main) -->
+<!-- source: library/memory/owned-buffer/tests/ranges/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function finish_removed(buffer: Storage<UInt8>) -> UInt8 imports B = OwnedBuffer effects { host_io } {

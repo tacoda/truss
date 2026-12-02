@@ -67,6 +67,7 @@
 <p>A write after the last reader closes returns <code>WriteFailed(32)</code>. The linked binding protects the caller from the write’s <code>SIGPIPE</code> and restores the original thread mask. It depends on the kernel permitting the signal operations and on the thread receiving no unrelated concurrent <code>SIGPIPE</code> during the call. <a href="../../../../../library/system/pipe/system/linux/linux_pipe.truss.html">Provider</a></p>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="../../../../../assets/search-index.js"></script>

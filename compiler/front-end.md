@@ -1,4 +1,4 @@
-<!-- source: docs/compiler/front-end.md (main) -->
+<!-- source: docs/compiler/front-end.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # Front end
 

@@ -1,4 +1,4 @@
-<!-- source: library/system/process/system/linux/linux_process.truss (main) -->
+<!-- source: library/system/process/system/linux/linux_process.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 implementation LinuxProcess of Process {

@@ -1,4 +1,4 @@
-<!-- source: library/encoding/json/tests/check.py (main) -->
+<!-- source: library/encoding/json/tests/check.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 """Check JSON parsing and emission against a reference corpus."""

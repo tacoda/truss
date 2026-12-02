@@ -1,4 +1,4 @@
-<!-- source: library/encoding/json/tests/public-scalar-roundtrip/main.truss (main) -->
+<!-- source: library/encoding/json/tests/public-scalar-roundtrip/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function read_written_ascii(input: &Slice<UInt8>, at: UnsignedWord, scalar: UInt32) -> J.JsonScalar

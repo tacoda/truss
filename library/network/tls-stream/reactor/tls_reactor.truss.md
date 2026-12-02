@@ -1,4 +1,4 @@
-<!-- source: library/network/tls-stream/reactor/tls_reactor.truss (main) -->
+<!-- source: library/network/tls-stream/reactor/tls_reactor.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum TlsAlpn { TlsNoAlpn, TlsHttpOne, TlsHttpTwo, TlsPostgresql, TlsHttpAuto }

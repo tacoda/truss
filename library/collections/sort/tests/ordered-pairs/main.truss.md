@@ -1,4 +1,4 @@
-<!-- source: library/collections/sort/tests/ordered-pairs/main.truss (main) -->
+<!-- source: library/collections/sort/tests/ordered-pairs/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record Entry { offset: UInt64, length: UInt16, count: UInt64 }

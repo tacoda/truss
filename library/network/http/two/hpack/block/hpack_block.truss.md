@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/hpack/block/hpack_block.truss (main) -->
+<!-- source: library/network/http/two/hpack/block/hpack_block.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record HpackDecoderState { table_limit: UInt32, table_used: UnsignedWord, fields_started: Bool, size_updates: UInt8 }

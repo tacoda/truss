@@ -1,4 +1,4 @@
-<!-- source: programs/service-daemon/linux/README.md (main) -->
+<!-- source: programs/service-daemon/linux/README.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # Run the service daemon on ARM64 Linux
 

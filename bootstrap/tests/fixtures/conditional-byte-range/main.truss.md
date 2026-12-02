@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/conditional-byte-range/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/conditional-byte-range/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function maybe_append(owner: Storage<UInt8>, byte: UInt8, keep: Bool) -> Storage<UInt8>

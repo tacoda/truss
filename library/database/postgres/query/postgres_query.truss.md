@@ -1,4 +1,4 @@
-<!-- source: library/database/postgres/query/postgres_query.truss (main) -->
+<!-- source: library/database/postgres/query/postgres_query.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const PARSE_SQL_OFFSET: UnsignedWord = 6

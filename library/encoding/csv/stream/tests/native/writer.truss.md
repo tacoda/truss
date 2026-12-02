@@ -1,4 +1,4 @@
-<!-- source: library/encoding/csv/stream/tests/native/writer.truss (main) -->
+<!-- source: library/encoding/csv/stream/tests/native/writer.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function fill_pipe(port: &N.Port) -> UnsignedWord imports N = NativeStream effects { host_io, read(port) } {

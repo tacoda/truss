@@ -1,4 +1,4 @@
-<!-- source: library/collections/word-counts/tests/exact-bounded/observation.truss (main) -->
+<!-- source: library/collections/word-counts/tests/exact-bounded/observation.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function offer(table: W.Counts, key: &Slice<UInt8>, step: UInt64) -> Result<W.Counts, UInt8>

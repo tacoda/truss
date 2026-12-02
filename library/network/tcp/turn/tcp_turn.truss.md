@@ -1,4 +1,4 @@
-<!-- source: library/network/tcp/turn/tcp_turn.truss (main) -->
+<!-- source: library/network/tcp/turn/tcp_turn.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record TcpTurnAddress { family: UInt8, high: UInt64, low: UInt64, scope: UInt32 }

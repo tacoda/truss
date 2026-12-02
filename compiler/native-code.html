@@ -111,6 +111,7 @@
 <p>Managed self-hosted builds invoke the selected compiler with a private destination and cleared environment. The compiler emits a non-executable candidate. On Darwin the bootstrap restores the image header, binds the approved native lock, and checks the source-bound adapters and loader closure. On ARM64 and amd64 Linux, the TLS profile checks the candidate envelope, admitted call targets, thunks, and import tables before sealing the source and native identities. The bootstrap rechecks the native inputs before publishing. Linux TLS verification with <code>--compiler</code> regenerates and seals the self-hosted image and compares the complete bytes. <a href="../bootstrap/src/native.rs.html">Build coordinator</a> · <a href="../bootstrap/src/elf_tls.rs.html">ARM64 TLS sealing</a> · <a href="../bootstrap/src/elf_amd64_dynamic/scoped.rs.html">amd64 sealing</a> · <a href="../compiler/native-verification.html">Verification scopes</a></p>
 
 
+<footer class="site-footer">Built from <code>main</code> @ <a href="https://github.com/tacoda/truss/commit/1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67">1d9b68d0dde0</a></footer>
   </main>
 </div>
 <script src="../assets/search-index.js"></script>

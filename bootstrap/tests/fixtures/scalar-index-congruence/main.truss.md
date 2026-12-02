@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/scalar-index-congruence/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/scalar-index-congruence/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function sift_one(keys: &mutable Slice<UInt64>, values: &mutable Slice<UInt8>, above: UInt64, root: UInt64)

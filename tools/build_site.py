@@ -21,6 +21,13 @@ REPO = "finiteloop/truss"
 GITHUB = "https://github.com/" + REPO
 MAIN = "main"
 
+
+def origin_github():
+    """Web URL of the origin remote (where the built commit lives)."""
+    url = git("remote", "get-url", "origin").strip()
+    m = re.match(r"(?:https://github\.com/|[^@]+@github\.com:|[^:]+:)([^/]+/[^/]+?)(?:\.git)?$", url)
+    return "https://github.com/" + m.group(1) if m else GITHUB
+
 LANG_DIR = "docs/language"
 COMPILER_DIR = "docs/compiler"
 
@@ -209,6 +216,7 @@ PAGE_TMPL = """<!DOCTYPE html>
   <main class="content">
 {content}
 {prevnext}
+<footer class="site-footer">Built from <code>main</code> @ <a href="{origin}/commit/{commit_sha}">{commit_short}</a></footer>
   </main>
 </div>
 <script src="{p}assets/search-index.js"></script>
@@ -253,6 +261,8 @@ titles = {}
 titles_by_site = {}
 SOURCE_FILES = set()
 DIR_PAGES = set()
+COMMIT_SHA = ""
+ORIGIN = GITHUB
 
 
 def sidebar_html():
@@ -278,7 +288,8 @@ def render_page(out_root, site_path, title, content, prevnext=""):
     p = "../" * depth
     sb = sidebar_html().replace("{{SITE}}/", p)
     doc = PAGE_TMPL.format(title=esc(title), p=p, GITHUB=GITHUB, sidebar=sb,
-                           content=content, prevnext=prevnext)
+                           content=content, prevnext=prevnext, origin=ORIGIN,
+                           commit_sha=COMMIT_SHA, commit_short=COMMIT_SHA[:12])
     path = os.path.join(out_root, site_path)
     os.makedirs(os.path.dirname(path) or out_root, exist_ok=True)
     with open(path, "w") as f:
@@ -309,6 +320,9 @@ def main():
     args = ap.parse_args()
     out = os.path.abspath(args.out)
     base_url = args.base_url.rstrip("/") + "/" if args.base_url else ""
+    global COMMIT_SHA, ORIGIN
+    COMMIT_SHA = git("rev-parse", MAIN).strip()
+    ORIGIN = origin_github()
     os.makedirs(os.path.join(out, "assets"), exist_ok=True)
 
     # 1. collect markdown sources from main
@@ -354,7 +368,8 @@ def main():
         md_path = os.path.join(out, md_variant(sp))
         os.makedirs(os.path.dirname(md_path) or out, exist_ok=True)
         with open(md_path, "w") as fh:
-            fh.write(f"<!-- source: {f} (main) -->\n\n" + text_md.replace("{{SITE}}/", "../" * md_variant(sp).count("/")))
+            fh.write(f"<!-- source: {f} · built from main @ {COMMIT_SHA} -->\n\n"
+                     + text_md.replace("{{SITE}}/", "../" * md_variant(sp).count("/")))
         stripped = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", frag)).strip()
         search_index.append({"t": title, "u": sp, "d": stripped[:400]})
 
@@ -399,7 +414,7 @@ def main():
         md_path = os.path.join(out, md_variant(sp))
         os.makedirs(os.path.dirname(md_path) or out, exist_ok=True)
         with open(md_path, "w") as fh:
-            fh.write(f"<!-- source: {r} (main) -->\n\n```{lexer}\n{body}```\n")
+            fh.write(f"<!-- source: {r} · built from main @ {COMMIT_SHA} -->\n\n```{lexer}\n{body}```\n")
 
     # 7. directory index pages for dirs that have no README page of their own
     rendered = {site_path_for_md(f) for f in md_files}
@@ -477,6 +492,9 @@ extension with `.md` (directory pages use `index.md`). Markdown twins of
 source files contain the raw file contents in a fenced code block.
 
 - [llms.txt]({{SITE}}/llms.txt) — machine-readable index of this site (llms.txt format)
+
+Every page footer shows the `main` commit the site was built from, and each
+markdown twin carries it in a `<!-- built from main @ … -->` comment.
 - [Language manual]({{SITE}}/index.md)
 - [Example programs]({{SITE}}/examples/index.md)
 - [Standard library]({{SITE}}/library/index.md)

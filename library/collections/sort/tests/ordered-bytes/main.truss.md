@@ -1,4 +1,4 @@
-<!-- source: library/collections/sort/tests/ordered-bytes/main.truss (main) -->
+<!-- source: library/collections/sort/tests/ordered-bytes/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function validate_keys(keys: &Slice<S.ByteKey>, bytes: &Slice<UInt8>, upper: UInt64) -> Bool

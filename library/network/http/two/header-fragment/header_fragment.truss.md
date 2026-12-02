@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/header-fragment/header_fragment.truss (main) -->
+<!-- source: library/network/http/two/header-fragment/header_fragment.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const HEADER_FRAGMENT_MAX_STREAM: UInt32 = 2147483647

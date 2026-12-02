@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fold/paired-client.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fold/paired-client.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function roundtrip(bytes: &Slice<UInt8>, first: UnsignedWord, second: UnsignedWord,

@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/reference-identity/main.truss (main) -->
+<!-- source: programs/http-client/tests/reference-identity/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function rejected(peer: &Slice<UInt8>) -> Bool effects { read(peer) } {

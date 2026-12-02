@@ -1,4 +1,4 @@
-<!-- source: library/network/http/server/tests/mixed/main.truss (main) -->
+<!-- source: library/network/http/server/tests/mixed/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function argument(index: UnsignedWord, output: &mutable Slice<UInt8>) -> UnsignedWord

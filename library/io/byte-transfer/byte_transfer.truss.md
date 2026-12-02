@@ -1,4 +1,4 @@
-<!-- source: library/io/byte-transfer/byte_transfer.truss (main) -->
+<!-- source: library/io/byte-transfer/byte_transfer.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 contract ByteTransfer {

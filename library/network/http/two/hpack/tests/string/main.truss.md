@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/hpack/tests/string/main.truss (main) -->
+<!-- source: library/network/http/two/hpack/tests/string/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function contains_bytes(input: &Slice<UInt8>, limit: UnsignedWord, first: UnsignedWord, end: UnsignedWord,

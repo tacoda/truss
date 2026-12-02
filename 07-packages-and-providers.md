@@ -1,4 +1,4 @@
-<!-- source: docs/language/07-packages-and-providers.md (main) -->
+<!-- source: docs/language/07-packages-and-providers.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # 7. Packages, imports, and providers
 

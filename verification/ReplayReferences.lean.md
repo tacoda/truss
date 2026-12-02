@@ -1,4 +1,4 @@
-<!-- source: verification/ReplayReferences.lean (main) -->
+<!-- source: verification/ReplayReferences.lean · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```haskell
 import ReplayArena

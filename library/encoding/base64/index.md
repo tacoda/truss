@@ -1,4 +1,4 @@
-<!-- source: library/encoding/base64/README.md (main) -->
+<!-- source: library/encoding/base64/README.md · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 # Base64
 

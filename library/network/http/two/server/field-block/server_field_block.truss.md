@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/server/field-block/server_field_block.truss (main) -->
+<!-- source: library/network/http/two/server/field-block/server_field_block.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record ServerFieldBlock {

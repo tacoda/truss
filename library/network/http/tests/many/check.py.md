@@ -1,4 +1,4 @@
-<!-- source: library/network/http/tests/many/check.py (main) -->
+<!-- source: library/network/http/tests/many/check.py · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```python
 #!/usr/bin/env python3

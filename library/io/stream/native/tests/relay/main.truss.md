@@ -1,4 +1,4 @@
-<!-- source: library/io/stream/native/tests/relay/main.truss (main) -->
+<!-- source: library/io/stream/native/tests/relay/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record RelayState { first: UInt64, last: UInt64, delivered: UInt64 }

@@ -1,4 +1,4 @@
-<!-- source: library/crypto/sha256-definition/inline/inline_sha256_definition.truss (main) -->
+<!-- source: library/crypto/sha256-definition/inline/inline_sha256_definition.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // This pure reference is shared by all providers of the public digest

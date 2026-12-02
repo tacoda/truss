@@ -1,4 +1,4 @@
-<!-- source: programs/http-client/tests/fixed-response/live-admitted-wire.truss (main) -->
+<!-- source: programs/http-client/tests/fixed-response/live-admitted-wire.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record VerifiedReceive<Stream> { connection: Stream, admitted: Bool, count: UnsignedWord }

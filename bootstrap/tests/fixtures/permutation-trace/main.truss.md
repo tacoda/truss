@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/permutation-trace/main.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/permutation-trace/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function cycle_routes(history: &Slice<Swap>, forward: &mutable Slice<UInt64>,

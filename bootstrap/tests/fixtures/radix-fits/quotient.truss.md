@@ -1,4 +1,4 @@
-<!-- source: bootstrap/tests/fixtures/radix-fits/quotient.truss (main) -->
+<!-- source: bootstrap/tests/fixtures/radix-fits/quotient.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function quotient(value: UInt64, rank: UInt64) -> UInt64

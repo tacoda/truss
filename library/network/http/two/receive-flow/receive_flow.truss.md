@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/receive-flow/receive_flow.truss (main) -->
+<!-- source: library/network/http/two/receive-flow/receive_flow.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 const RECEIVE_MAX_WINDOW: UInt32 = 2147483647

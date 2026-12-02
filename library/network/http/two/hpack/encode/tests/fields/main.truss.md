@@ -1,4 +1,4 @@
-<!-- source: library/network/http/two/hpack/encode/tests/fields/main.truss (main) -->
+<!-- source: library/network/http/two/hpack/encode/tests/fields/main.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 function decoded(wire: &Slice<UInt8>, name: &Slice<UInt8>, value: &Slice<UInt8>, never_indexed: Bool)

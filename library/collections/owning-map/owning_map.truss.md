@@ -1,4 +1,4 @@
-<!-- source: library/collections/owning-map/owning_map.truss (main) -->
+<!-- source: library/collections/owning-map/owning_map.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 enum MapPut { Added(Table), Replaced(Table, UInt64), PutFailed(Table, AllocationError) }

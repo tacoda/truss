@@ -1,4 +1,4 @@
-<!-- source: library/collections/byte-map/byte_map.truss (main) -->
+<!-- source: library/collections/byte-map/byte_map.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 record ByteRow { offset: UInt64, length: UInt64, hash: UInt64, value: UInt64 }

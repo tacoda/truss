@@ -1,4 +1,4 @@
-<!-- source: library/io/buffered-bytes/buffered_bytes.truss (main) -->
+<!-- source: library/io/buffered-bytes/buffered_bytes.truss · built from main @ 1d9b68d0dde09d4273c5fd9a56bbc9fbe4205a67 -->
 
 ```rust
 // The unread buffer occupies [first, last). The caller carries the cursor and
